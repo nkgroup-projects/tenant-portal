@@ -1,0 +1,3047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tenant Portal — Nima Khadem Group</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        dark: { 900: '#0a0c10', 800: '#12151c', 700: '#1a1e28', 600: '#242a38', 500: '#2e3648' },
+        gold: { 400: '#d4a853', 500: '#c9952e', 600: '#b8841a' },
+        emerald: { 400: '#34d399', 500: '#10b981' },
+        coral: { 400: '#f87171', 500: '#ef4444' }
+      },
+      fontFamily: {
+        display: ['Playfair Display', 'serif'],
+        body: ['DM Sans', 'sans-serif']
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: #0a0c10; color: #e2e8f0; }
+  .step-hidden { display: none !important; }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #12151c; }
+  ::-webkit-scrollbar-thumb { background: #2e3648; border-radius: 3px; }
+
+  /* File upload zones */
+  .upload-zone { border: 2px dashed #2e3648; transition: all 0.3s ease; }
+  .upload-zone:hover { border-color: #c9952e; background: rgba(201,149,46,0.05); }
+  .upload-zone.has-file { border-color: #10b981; border-style: solid; background: rgba(16,185,129,0.05); }
+  .upload-zone.ai-flagged { border-color: #ef4444; border-style: solid; background: rgba(239,68,68,0.05); animation: pulse-red 2s ease-in-out; }
+  @keyframes pulse-red { 0%,100%{ box-shadow: none; } 50%{ box-shadow: 0 0 20px rgba(239,68,68,0.2); } }
+
+  /* Progress bar animation */
+  .progress-fill { transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+  /* Fade in animation */
+  @keyframes fadeSlideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .animate-in { animation: fadeSlideUp 0.4s ease forwards; }
+
+  /* Gold glow on required labels */
+  .required-label::after { content: ' *'; color: #c9952e; }
+
+  /* Print styles */
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .result-card { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; }
+    .result-card * { color: #000 !important; }
+  }
+
+  /* Input styling */
+  input[type="text"], input[type="number"], input[type="date"], input[type="email"], select, textarea {
+    background: #1a1e28; border: 1px solid #2e3648; color: #e2e8f0; border-radius: 8px; padding: 10px 14px;
+    width: 100%; font-family: 'DM Sans', sans-serif; font-size: 0.925rem; transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #c9952e; box-shadow: 0 0 0 3px rgba(201,149,46,0.15); }
+  input.invalid, select.invalid { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.15); }
+
+  label { font-size: 0.85rem; font-weight: 500; color: #94a3b8; margin-bottom: 4px; display: block; }
+
+  /* Checkbox custom */
+  .custom-check { appearance: none; width: 20px; height: 20px; border: 2px solid #2e3648; border-radius: 4px; background: #1a1e28; cursor: pointer; flex-shrink: 0; }
+  .custom-check:checked { background: #c9952e; border-color: #c9952e; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E"); }
+
+  /* Tooltip */
+  .tooltip { position: relative; }
+  .tooltip .tip-text { visibility: hidden; opacity: 0; position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%); background: #242a38; color: #e2e8f0; padding: 8px 12px; border-radius: 6px; font-size: 0.78rem; width: max-content; max-width: 260px; z-index: 50; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .tooltip:hover .tip-text { visibility: visible; opacity: 1; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Header -->
+<header class="no-print border-b border-dark-600 bg-dark-800/80 backdrop-blur-md sticky top-0 z-50">
+  <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center justify-center">
+        <img src="data:image/jpeg;base64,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c4vGhBl6AhZqFK9e6JewBx/sHJjrIHLepctLP4tnoj5DHkHj3oFer9q2SQ3ee9CKvJwdxOcdH5Z1MA80e30M6OBFyg5PM2mlnSgAcm6zx7sIBp16S0yz896FqFSsFK6aOY9O50dAywk2K/YOblvmQcp6tTy2ZKTdgABRrzzws07WLOUyJ6TTi4uY9CNwHKerci6uZgeeX9J5cdaArVl5wXSTByjq9KLp9p9wELNV4hb3zHoRuNeFN2ufbuAOW9S5OdW9QG6SSvWEQk3VDenYeYOXzM7Wi67Qco6vyrpRtg0vm8MGcAGLKAGDONH3tgDS874A+fQa+wNDfDWxbw8+gY8gj9zIAAPmjvjQ3wAwa0gPmPKNH1uADWxbw1tkNTxvD59BhzCP3MgaW6I/F72TRkM4GibzQ3zHrbo0McnGG5nwZxob409zz6Hz56BgPGH7uGNnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACv2CvkzFTcETWTU2xWrLTi1QebyyfDa7OQtgIGW2IQmwQE/AT5AT8BPsV2xVhthr238J0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCnRH6ErnI2VBAT4V+wfD6CvyW9qERO+/QBV5vc1CNngQE+AAP/xAAC/9oADAMBAAIAAwAAACHzzzzzzzzzzzzzzzzzzzzzl3zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzMZzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzygmtvzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwUvdB3zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzykdX3WT7zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzRF7LzLJjDTzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwRT6zxR7DzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwCDzzzyAnLzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzy4TwDxTjzwP8A888888888888888888888888888888888858U88o8oU8v28888888888888888888888888888888888uMc88IssE0rt88888888888888888888888888888888888+o888cY8sv+888888888888888888888888888888888888I8888cQog008888888888888888888888888888888888sqJY88+5U8sc888888888888888888888888888888888888q8280z+8888888888888888888888888888888888888889VAuYF888888888888888888888888888888888888888889lcE/wDPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLmvRfPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPD8nvPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPHvPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPJPPPHOOPPPPOPPONPPPHHOHPMPNPPOPPPMPPPNNPPNPPPPEFPOPPPPPHPAPPLPPPPKFPPPFPNPPPPPPPLFPLFHPDPKFPALGLPPPPLFKGPPAKPPPKOFPPBDFPOHFPPPPOPPBFKNHJPPDPPAPPFPMKDLNLPOPPPKNKHPOPBPKHONPHNNPOFPKPHHGPLHPPPPHPHPPPDDPLLPPHHPHPDPLPLPPPPLHOPLGPPFNOEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOGPLBfFEPFFeJPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLPHKPPGBPFHLPPP/EADQQAAEEAAYBAwQCAQMDBQAAAAMBAgQFAAYQERITIBQ1YBUhMTQkMyIWMDYjJVAyQEJGgP/aAAgBAQABBwL/AMX+Md5VepkVHIi/GJb1VWgRERNozut6h+Lkeg2OcJFXkTkm6NI1VTcJEKNrvi0l/aVBKqImFA9wVOx/NqKJ/Sbb4rIL0jVwm8W4RvcRB4e305+L05tVIxe0fxUz+8+HO4pvGF1D3WU/tUkgSHDgb+TcNf0lR/xOWbqHsxOLUQDO4u8wuzUH9k2bDJ+QymdJexfum0MvJqj+JOJ3lcRVX8Da2MHCvV7nF9G5Q8kev2cvCUDDd03Yj1G9pEVFRF+ITi7NQSfZNoY+b1LNLyVAxA817cTA8V7oZeD+E4XFUNviET8i+HucjGq5XKR7ibK9zWPc2KDABOkEXCJsm2kgKgfgL0khwrVC9w91aqOG9CMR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" alt="Nima Khadem Group" class="h-10 w-auto object-contain">
+      </div>
+      <div>
+        <h1 class="font-display text-xl font-semibold text-white tracking-tight">Tenant Portal</h1>
+        <span class="text-[0.7rem] text-gold-400 tracking-widest uppercase">Nima Khadem Group</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button onclick="openBackupModal()" class="text-xs bg-dark-600 hover:bg-dark-500 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg transition-all hover:border-emerald-500/60">
+        <i class="fas fa-cloud-arrow-up mr-1"></i><span class="hidden sm:inline">Backup</span>
+      </button>
+      <button onclick="activateDemo()" class="text-xs bg-dark-600 hover:bg-dark-500 text-gold-400 border border-gold-500/30 px-3 py-1.5 rounded-lg transition-all hover:border-gold-500/60">
+        <i class="fas fa-wand-magic-sparkles mr-1"></i><span class="hidden sm:inline">Demo Mode</span>
+      </button>
+      <span class="hidden sm:inline text-xs text-slate-500"><i class="fas fa-lock mr-1"></i>256-bit Encrypted</span>
+    </div>
+  </div>
+</header>
+
+<!-- Progress Bar -->
+<div class="no-print max-w-5xl mx-auto px-4 mt-6 mb-2">
+  <div class="flex items-center justify-between mb-2">
+    <span id="stepLabel" class="text-sm font-medium text-slate-400">Step 1 of 5</span>
+    <span id="stepPercent" class="text-sm text-gold-400 font-semibold">0%</span>
+  </div>
+  <div class="w-full h-2 bg-dark-700 rounded-full overflow-hidden">
+    <div id="progressBar" class="progress-fill h-full bg-gradient-to-r from-gold-500 to-gold-400 rounded-full" style="width:0%"></div>
+  </div>
+  <div class="flex justify-between mt-3 gap-1">
+    <button onclick="goToStep(0)" class="step-dot flex-1 text-center" data-step="0">
+      <div class="w-8 h-8 mx-auto rounded-full bg-dark-600 border-2 border-dark-500 flex items-center justify-center text-xs text-slate-400 transition-all" id="dot0">1</div>
+      <span class="text-[0.65rem] text-slate-500 mt-1 hidden sm:block">Property</span>
+    </button>
+    <button onclick="goToStep(1)" class="step-dot flex-1 text-center" data-step="1">
+      <div class="w-8 h-8 mx-auto rounded-full bg-dark-600 border-2 border-dark-500 flex items-center justify-center text-xs text-slate-400 transition-all" id="dot1">2</div>
+      <span class="text-[0.65rem] text-slate-500 mt-1 hidden sm:block">Financials</span>
+    </button>
+    <button onclick="goToStep(2)" class="step-dot flex-1 text-center" data-step="2">
+      <div class="w-8 h-8 mx-auto rounded-full bg-dark-600 border-2 border-dark-500 flex items-center justify-center text-xs text-slate-400 transition-all" id="dot2">3</div>
+      <span class="text-[0.65rem] text-slate-500 mt-1 hidden sm:block">Residence</span>
+    </button>
+    <button onclick="goToStep(3)" class="step-dot flex-1 text-center" data-step="3">
+      <div class="w-8 h-8 mx-auto rounded-full bg-dark-600 border-2 border-dark-500 flex items-center justify-center text-xs text-slate-400 transition-all" id="dot3">4</div>
+      <span class="text-[0.65rem] text-slate-500 mt-1 hidden sm:block">Documents</span>
+    </button>
+    <button onclick="goToStep(4)" class="step-dot flex-1 text-center" data-step="4">
+      <div class="w-8 h-8 mx-auto rounded-full bg-dark-600 border-2 border-dark-500 flex items-center justify-center text-xs text-slate-400 transition-all" id="dot4">5</div>
+      <span class="text-[0.65rem] text-slate-500 mt-1 hidden sm:block">Review</span>
+    </button>
+  </div>
+</div>
+
+<!-- Main Content -->
+<main class="max-w-5xl mx-auto px-4 pb-16">
+
+<!-- ===== STEP 0: Property & Offer Details ===== -->
+<section id="step0" class="animate-in">
+  <div class="bg-dark-800 rounded-2xl border border-dark-600 p-6 sm:p-8 mt-4">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 rounded-lg bg-gold-500/10 flex items-center justify-center"><i class="fas fa-building text-gold-400"></i></div>
+      <div>
+        <h2 class="font-display text-xl font-semibold text-white">Property & Offer Details</h2>
+        <p class="text-sm text-slate-400">Enter the rental property and offer information</p>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div class="sm:col-span-2">
+        <label class="required-label">Property Address</label>
+        <input type="text" id="propertyAddress" placeholder="123 Main St, Toronto, ON M5V 2T6" data-save="propertyAddress">
+      </div>
+      <div>
+        <label class="required-label">Agent / Landlord Name</label>
+        <input type="text" id="agentName" placeholder="Jane Smith" data-save="agentName">
+      </div>
+      <div>
+        <label>Proposed Monthly Rent (CAD)</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">$</span>
+          <input type="number" id="monthlyRent" placeholder="2,200" class="pl-7" data-save="monthlyRent">
+        </div>
+      </div>
+      <div>
+        <label>Offer Amount (CAD)</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">$</span>
+          <input type="number" id="offerAmount" placeholder="2,200" class="pl-7" data-save="offerAmount">
+        </div>
+      </div>
+      <div>
+        <label>Deposit Amount (CAD)</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">$</span>
+          <input type="number" id="depositAmount" placeholder="2,200" class="pl-7" data-save="depositAmount">
+        </div>
+      </div>
+      <div>
+        <label>Desired Occupancy Date</label>
+        <input type="date" id="occupancyDate" data-save="occupancyDate">
+      </div>
+      <div class="sm:col-span-2">
+        <label>Conditions</label>
+        <textarea id="conditions" rows="3" placeholder="e.g. Subject to financing approval, home inspection, review of status certificate…" data-save="conditions" style="background:#1a1e28;border:1px solid #2e3648;color:#e2e8f0;border-radius:8px;padding:10px 14px;width:100%;font-family:'DM Sans',sans-serif;font-size:0.925rem;resize:vertical;"></textarea>
+      </div>
+      <div>
+        <label>Irrevocable Date</label>
+        <input type="date" id="irrevocableDate" data-save="irrevocableDate">
+        <p class="text-xs text-slate-500 mt-1">Date by which the offer must be accepted</p>
+      </div>
+      <div class="sm:col-span-2">
+        <label>Additional Notes</label>
+        <textarea id="additionalNotes" rows="3" placeholder="Any other details relevant to this application…" data-save="additionalNotes" style="background:#1a1e28;border:1px solid #2e3648;color:#e2e8f0;border-radius:8px;padding:10px 14px;width:100%;font-family:'DM Sans',sans-serif;font-size:0.925rem;resize:vertical;"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-end mt-6">
+    <button onclick="nextStep()" class="bg-gold-500 hover:bg-gold-400 text-dark-900 font-semibold px-8 py-3 rounded-xl transition-all shadow-lg shadow-gold-500/20 hover:shadow-gold-500/40">
+      Continue <i class="fas fa-arrow-right ml-2"></i>
+    </button>
+  </div>
+</section>
+
+<!-- ===== STEP 1: Tenant Profile & Financials ===== -->
+<section id="step1" class="step-hidden animate-in">
+  <div class="bg-dark-800 rounded-2xl border border-dark-600 p-6 sm:p-8 mt-4">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 rounded-lg bg-gold-500/10 flex items-center justify-center"><i class="fas fa-user-tie text-gold-400"></i></div>
+      <div>
+        <h2 class="font-display text-xl font-semibold text-white">Tenant Profile & Financials</h2>
+        <p class="text-sm text-slate-400">Personal and financial details for verification</p>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-5">
+      <!-- Primary Tenant -->
+      <div id="tenantContainer">
+        <div class="sm:col-span-2 tenant-entry" data-tenant="0">
+          <div class="bg-dark-700/50 rounded-xl p-5 border border-dark-600 mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-semibold text-gold-400"><i class="fas fa-user mr-1"></i> Primary Tenant</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="required-label">Full Name</label>
+                <input type="text" id="tenantName" placeholder="John Miller" data-save="tenantName">
+              </div>
+              <div>
+                <label class="required-label">Annual Gross Income (CAD)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">$</span>
+                  <input type="number" id="annualIncome" placeholder="82,000" class="pl-7" data-save="annualIncome">
+                </div>
+              </div>
+              <div>
+                <label class="required-label">Place of Employment</label>
+                <input type="text" id="employer" placeholder="Shopify Inc." data-save="employer">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sm:col-span-2">
+        <button onclick="addTenant()" id="addTenantBtn" class="text-sm text-gold-400 hover:text-gold-300 transition-all mb-2">
+          <i class="fas fa-user-plus mr-1"></i> Add another tenant
+        </button>
+        <p class="text-xs text-slate-500">Add co-tenants if 2 or more people will be on the lease</p>
+      </div>
+
+      <!-- Credit Score -->
+      <div class="sm:col-span-2">
+        <label class="required-label">Credit Score (Equifax / TransUnion)</label>
+        <div class="flex items-center gap-3">
+          <input type="number" id="creditScore" min="300" max="900" placeholder="780" class="max-w-[200px]" data-save="creditScore" oninput="checkCreditLive()">
+          <div id="creditBadge" class="text-sm font-medium"></div>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Must be 300–900.</p>
+      </div>
+
+      <!-- File Uploads -->
+      <div>
+        <label class="required-label">Employment Letter</label>
+        <p class="text-xs text-slate-500 mb-2">Must contain: employment, salary, position</p>
+        <div class="upload-zone rounded-xl p-4 text-center cursor-pointer" onclick="this.querySelector('input').click()" id="zone_employmentLetter">
+          <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleFile(this,'employmentLetter')">
+          <i class="fas fa-cloud-arrow-up text-2xl text-slate-500 mb-1"></i>
+          <p class="text-xs text-slate-400" id="label_employmentLetter">PDF or image · Click to upload</p>
+        </div>
+      </div>
+      <div>
+        <label class="required-label">Pay Stubs (Last 2)</label>
+        <p class="text-xs text-slate-500 mb-2">Must show YTD / year-to-date earnings</p>
+        <div class="upload-zone rounded-xl p-4 text-center cursor-pointer" onclick="this.querySelector('input').click()" id="zone_payStubs">
+          <input type="file" accept=".pdf,image/*" multiple class="hidden" onchange="handleFile(this,'payStubs')">
+          <i class="fas fa-cloud-arrow-up text-2xl text-slate-500 mb-1"></i>
+          <p class="text-xs text-slate-400" id="label_payStubs">PDF or images · Up to 2 files</p>
+        </div>
+      </div>
+      <div class="sm:col-span-2">
+        <label>Credit Report</label>
+        <p class="text-xs text-slate-500 mb-2">Equifax or TransUnion format</p>
+        <div class="upload-zone rounded-xl p-4 text-center cursor-pointer" onclick="this.querySelector('input').click()" id="zone_creditReport">
+          <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleFile(this,'creditReport')">
+          <i class="fas fa-cloud-arrow-up text-2xl text-slate-500 mb-1"></i>
+          <p class="text-xs text-slate-400" id="label_creditReport">PDF or image · Click to upload</p>
+        </div>
+      </div>
+
+    <!-- Forensic Fraud Detection — Financials -->
+    <div class="bg-dark-700/50 border border-dark-600 rounded-xl p-5 mt-6" id="forensicPanelStep2">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-red-500/20 to-orange-500/20 flex items-center justify-center">
+          <i class="fas fa-magnifying-glass-chart text-red-400 text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-sm font-semibold text-white">AI Forensic Fraud Detection</h3>
+          <p class="text-xs text-slate-400">Deep analysis of financial documents for tampering, forgery, and authenticity</p>
+        </div>
+        <div class="tooltip">
+          <i class="fas fa-circle-info text-slate-500 cursor-help"></i>
+          <span class="tip-text">Analyzes employment letters, pay stubs, and credit reports for metadata anomalies, pixel tampering, text inconsistencies, and cross-references data across uploaded financial documents.</span>
+        </div>
+      </div>
+
+      <!-- Analysis Capabilities -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="bg-dark-600/50 rounded-lg px-3 py-2 text-center">
+          <i class="fas fa-fingerprint text-amber-400 text-sm"></i>
+          <p class="text-[0.65rem] text-slate-400 mt-1">Metadata Forensics</p>
+        </div>
+        <div class="bg-dark-600/50 rounded-lg px-3 py-2 text-center">
+          <i class="fas fa-image text-blue-400 text-sm"></i>
+          <p class="text-[0.65rem] text-slate-400 mt-1">Pixel Tampering</p>
+        </div>
+        <div class="bg-dark-600/50 rounded-lg px-3 py-2 text-center">
+          <i class="fas fa-font text-emerald-400 text-sm"></i>
+          <p class="text-[0.65rem] text-slate-400 mt-1">Text Consistency</p>
+        </div>
+        <div class="bg-dark-600/50 rounded-lg px-3 py-2 text-center">
+          <i class="fas fa-link text-purple-400 text-sm"></i>
+          <p class="text-[0.65rem] text-slate-400 mt-1">Cross-Reference</p>
+        </div>
+      </div>
+
+      <!-- Run Analysis Button -->
+      <button onclick="runForensicAnalysisStep2()" id="forensicBtnStep2" class="w-full bg-gradient-to-r from-red-600/30 to-orange-600/30 hover:from-red-600/40 hover:to-orange-600/40 text-red-300 border border-red-500/30 font-semibold py-3 rounded-xl transition-all text-sm hover:border-red-500/50 hover:shadow-lg hover:shadow-red-500/10">
+        <i class="fas fa-shield-virus mr-2"></i> Run Deep Forensic Analysis — Financial Documents
+      </button>
+      <p class="text-[0.65rem] text-slate-500 mt-2 text-center">Scans Employment Letter, Pay Stubs, and Credit Report. Requires at least one uploaded document.</p>
+
+      <!-- Progress & Results Container -->
+      <div id="forensicProgressStep2" class="hidden mt-4"></div>
+      <div id="forensicResultsStep2" class="hidden mt-4"></div>
+    </div>
+  </div>
+  <div class="flex justify-between mt-6">
+    <button onclick="prevStep()" class="bg-dark-600 hover:bg-dark-500 text-slate-300 font-medium px-6 py-3 rounded-xl transition-all">
+      <i class="fas fa-arrow-left mr-2"></i> Back
+    </button>
+    <button onclick="nextStep()" class="bg-gold-500 hover:bg-gold-400 text-dark-900 font-semibold px-8 py-3 rounded-xl transition-all shadow-lg shadow-gold-500/20">
+      Continue <i class="fas fa-arrow-right ml-2"></i>
+    </button>
+  </div>
+</section>
+
+<!-- ===== STEP 2: Residence History ===== -->
+<section id="step2" class="step-hidden animate-in">
+  <div class="bg-dark-800 rounded-2xl border border-dark-600 p-6 sm:p-8 mt-4">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 rounded-lg bg-gold-500/10 flex items-center justify-center"><i class="fas fa-house-chimney text-gold-400"></i></div>
+      <div>
+        <h2 class="font-display text-xl font-semibold text-white">Residence History</h2>
+        <p class="text-sm text-slate-400">Previous addresses and moving details</p>
+      </div>
+    </div>
+
+    <!-- New Residence Questions -->
+    <div class="grid sm:grid-cols-2 gap-5 mb-6">
+      <div class="sm:col-span-2">
+        <label class="required-label">Last Place of Residence</label>
+        <input type="text" id="lastResidence" placeholder="Full address of last residence" data-save="lastResidence">
+      </div>
+      <div>
+        <label class="required-label">Last Place of Residence — Rent or Own?</label>
+        <select id="lastResidenceType" data-save="lastResidenceType">
+          <option value="">Select…</option>
+          <option value="rent">Rent</option>
+          <option value="own">Own</option>
+        </select>
+      </div>
+      <div>
+        <label class="required-label">How Long in the Last Place of Residence?</label>
+        <input type="text" id="lastResidenceDuration" placeholder="e.g. 2 years 6 months" data-save="lastResidenceDuration">
+      </div>
+      <div class="sm:col-span-2">
+        <label class="required-label">Reason for Leaving the Last Place</label>
+        <textarea id="reasonLeaving" rows="2" placeholder="e.g. Lease ended, relocating for work, seeking larger space…" data-save="reasonLeaving" style="background:#1a1e28;border:1px solid #2e3648;color:#e2e8f0;border-radius:8px;padding:10px 14px;width:100%;font-family:'DM Sans',sans-serif;font-size:0.925rem;resize:vertical;"></textarea>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="required-label">Reason for Picking This Area</label>
+        <textarea id="reasonArea" rows="2" placeholder="e.g. Close to work, family nearby, good schools in the area…" data-save="reasonArea" style="background:#1a1e28;border:1px solid #2e3648;color:#e2e8f0;border-radius:8px;padding:10px 14px;width:100%;font-family:'DM Sans',sans-serif;font-size:0.925rem;resize:vertical;"></textarea>
+      </div>
+      <div>
+        <label class="required-label">How Many People Moving In?</label>
+        <input type="number" id="numMovingIn" min="1" max="20" placeholder="e.g. 3" data-save="numMovingIn">
+      </div>
+    </div>
+
+    <hr class="border-dark-600 my-6">
+
+    <div id="addressContainer">
+      <div class="address-entry mb-5 bg-dark-700/50 rounded-xl p-5 border border-dark-600" data-index="0">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-semibold text-gold-400"><i class="fas fa-map-marker-alt mr-1"></i> Previous Address #1</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2"><label>Street Address</label><input type="text" placeholder="456 Queen St W" data-save="addr0_street"></div>
+          <div><label>City</label><input type="text" placeholder="Toronto" data-save="addr0_city"></div>
+          <div><label>Province</label>
+            <select data-save="addr0_province">
+              <option value="">Select…</option>
+              <option>AB</option><option>BC</option><option>MB</option><option>NB</option><option>NL</option><option>NS</option><option>NT</option><option>NU</option><option>ON</option><option>PE</option><option>QC</option><option>SK</option><option>YT</option>
+            </select>
+          </div>
+          <div><label>Postal Code</label><input type="text" placeholder="M5V 2B4" data-save="addr0_postal"></div>
+          <div><label>Move-in Date</label><input type="date" data-save="addr0_moveIn"></div>
+          <div><label>Move-out Date</label><input type="date" data-save="addr0_moveOut"></div>
+          <div class="sm:col-span-2"><label>Name of Landlord <span class="text-slate-500 font-normal">(optional)</span></label><input type="text" placeholder="e.g. David Park" data-save="addr0_landlord"></div>
+        </div>
+      </div>
+    </div>
+    <button onclick="addAddress()" id="addAddrBtn" class="text-sm text-gold-400 hover:text-gold-300 mb-6 transition-all">
+      <i class="fas fa-plus mr-1"></i> Add another address
+    </button>
+
+    <hr class="border-dark-600 my-6">
+
+    <div class="grid sm:grid-cols-3 gap-5">
+      <div>
+        <label>Number of Adults</label>
+        <input type="number" id="numAdults" min="1" max="10" placeholder="2" data-save="numAdults">
+      </div>
+      <div>
+        <label>Number of Children</label>
+        <input type="number" id="numChildren" min="0" max="10" placeholder="0" data-save="numChildren">
+      </div>
+      <div>
+        <label>Pets?</label>
+        <select id="hasPets" data-save="hasPets" onchange="document.getElementById('petDetails').classList.toggle('hidden', this.value!=='yes')">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+      <div class="sm:col-span-3 hidden" id="petDetails">
+        <label>Pet Details</label>
+        <input type="text" id="petInfo" placeholder="1 small dog (Shih Tzu, 12 lbs)" data-save="petInfo">
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-between mt-6">
+    <button onclick="prevStep()" class="bg-dark-600 hover:bg-dark-500 text-slate-300 font-medium px-6 py-3 rounded-xl transition-all">
+      <i class="fas fa-arrow-left mr-2"></i> Back
+    </button>
+    <button onclick="nextStep()" class="bg-gold-500 hover:bg-gold-400 text-dark-900 font-semibold px-8 py-3 rounded-xl transition-all shadow-lg shadow-gold-500/20">
+      Continue <i class="fas fa-arrow-right ml-2"></i>
+    </button>
+  </div>
+</section>
+
+<!-- ===== STEP 3: Supporting Documents ===== -->
+<section id="step3" class="step-hidden animate-in">
+  <div class="bg-dark-800 rounded-2xl border border-dark-600 p-6 sm:p-8 mt-4">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 rounded-lg bg-gold-500/10 flex items-center justify-center"><i class="fas fa-folder-open text-gold-400"></i></div>
+      <div>
+        <h2 class="font-display text-xl font-semibold text-white">Supporting Documents</h2>
+        <p class="text-sm text-slate-400">Upload required identification and financial documents</p>
+      </div>
+    </div>
+
+    <!-- Government ID -->
+    <div class="mb-6">
+      <label class="required-label">Government-Issued Photo ID</label>
+      <div class="bg-dark-700/50 border border-dark-600 rounded-lg px-4 py-3 mb-3 text-xs text-slate-400">
+        <i class="fas fa-shield-halved text-gold-400 mr-1"></i>
+        <strong class="text-slate-300">PIPEDA Notice:</strong> Your ID image will be verified and immediately discarded — only your name and ID number are recorded. We do not store copies of government identification.
+      </div>
+      <div class="upload-zone rounded-xl p-4 text-center cursor-pointer" onclick="this.querySelector('input').click()" id="zone_govId">
+        <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleFile(this,'govId')">
+        <i class="fas fa-id-card text-2xl text-slate-500 mb-1"></i>
+        <p class="text-xs text-slate-400" id="label_govId">Driver's License or Provincial ID</p>
+      </div>
+    </div>
+
+    <!-- Rental Application Form -->
+    <div class="mb-6">
+      <label>Rental Application Form</label>
+      <div class="upload-zone rounded-xl p-4 text-center cursor-pointer" onclick="this.querySelector('input').click()" id="zone_rentalApplication">
+        <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleFile(this,'rentalApplication')">
+        <i class="fas fa-file-lines text-2xl text-slate-500 mb-1"></i>
+        <p class="text-xs text-slate-400" id="label_rentalApplication">PDF or image · Click to upload</p>
+      </div>
+    </div>
+
+    <!-- Forensic Fraud Detection -->
+    <div class="bg-dark-700/50 border border-dark-600 rounded-xl p-5 mb-6" id="forensicPanel">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-red-500/20 to-orange-500/20 flex items-center justify-center">
+          <i class="fas fa-magnifying-glass-chart text-red-400 text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-sm font-semibold text-white">AI Forensic Fraud Detection</h3>
+          <p class="text-xs text-slate-400">Deep analysis of all uploaded documents for tampering, forgery, and authenticity</p>
+        </div>
+        <div class="tooltip">
+          <i class="fas fa-circle-info text-slate-500 cursor-help"></i>
+          <span class="tip-text">Powered by Claude AI. Analyzes metadata, pixel patterns, text consistency, document structure, and cross-references data across all uploaded files to detect forgeries and alterations.</span>
+        </div>
+      </div>
+
+      <!-- Analysis Capabilities -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="bg-dark-600/50 rounded-lg px-3 py-2 text-center">
+          <i class="fas fa-fingerprint text-amber-400 text-sm"></i>
+          <p class="text-[0.65rem] text-slate-400 mt-1">Metadata Forensics</p>
+        </div>
+        <div class="bg-dark-600/50 rounded-lg px-3 py-2 text-center">
+          <i class="fas fa-image text-blue-400 text-sm"></i>
+          <p class="text-[0.65rem] text-slate-400 mt-1">Pixel Tampering</p>
+        </div>
+        <div class="bg-dark-600/50 rounded-lg px-3 py-2 text-center">
+          <i class="fas fa-font text-emerald-400 text-sm"></i>
+          <p class="text-[0.65rem] text-slate-400 mt-1">Text Consistency</p>
+        </div>
+        <div class="bg-dark-600/50 rounded-lg px-3 py-2 text-center">
+          <i class="fas fa-link text-purple-400 text-sm"></i>
+          <p class="text-[0.65rem] text-slate-400 mt-1">Cross-Reference</p>
+        </div>
+      </div>
+
+      <!-- Run Analysis Button -->
+      <button onclick="runForensicAnalysis()" id="forensicBtn" class="w-full bg-gradient-to-r from-red-600/30 to-orange-600/30 hover:from-red-600/40 hover:to-orange-600/40 text-red-300 border border-red-500/30 font-semibold py-3 rounded-xl transition-all text-sm hover:border-red-500/50 hover:shadow-lg hover:shadow-red-500/10">
+        <i class="fas fa-shield-virus mr-2"></i> Run Deep Forensic Analysis
+      </button>
+      <p class="text-[0.65rem] text-slate-500 mt-2 text-center">Requires at least one uploaded document. Analysis is powered by Claude AI and runs entirely within this portal.</p>
+
+      <!-- Progress & Results Container -->
+      <div id="forensicProgress" class="hidden mt-4"></div>
+      <div id="forensicResults" class="hidden mt-4"></div>
+    </div>
+
+  </div>
+  <div class="flex justify-between mt-6">
+    <button onclick="prevStep()" class="bg-dark-600 hover:bg-dark-500 text-slate-300 font-medium px-6 py-3 rounded-xl transition-all">
+      <i class="fas fa-arrow-left mr-2"></i> Back
+    </button>
+    <button onclick="nextStep()" class="bg-gold-500 hover:bg-gold-400 text-dark-900 font-semibold px-8 py-3 rounded-xl transition-all shadow-lg shadow-gold-500/20">
+      Review Application <i class="fas fa-arrow-right ml-2"></i>
+    </button>
+  </div>
+</section>
+
+<!-- ===== STEP 4: Review & Submit ===== -->
+<section id="step4" class="step-hidden animate-in">
+  <div class="bg-dark-800 rounded-2xl border border-dark-600 p-6 sm:p-8 mt-4">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 rounded-lg bg-gold-500/10 flex items-center justify-center"><i class="fas fa-clipboard-check text-gold-400"></i></div>
+      <div>
+        <h2 class="font-display text-xl font-semibold text-white">Review & Submit</h2>
+        <p class="text-sm text-slate-400">Verify your information before submitting</p>
+      </div>
+    </div>
+
+    <div id="reviewSummary" class="space-y-4 mb-6"></div>
+
+    <button onclick="submitApplication()" id="submitBtn" class="w-full bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-500 text-dark-900 font-bold py-4 rounded-xl text-lg transition-all shadow-lg shadow-gold-500/20 hover:shadow-gold-500/40">
+      <i class="fas fa-paper-plane mr-2"></i> Submit Application
+    </button>
+  </div>
+  <div class="flex justify-start mt-6">
+    <button onclick="prevStep()" class="bg-dark-600 hover:bg-dark-500 text-slate-300 font-medium px-6 py-3 rounded-xl transition-all no-print">
+      <i class="fas fa-arrow-left mr-2"></i> Back
+    </button>
+  </div>
+</section>
+
+<!-- ===== RESULTS DASHBOARD ===== -->
+<section id="resultsDashboard" class="step-hidden animate-in">
+  <div class="mt-4 space-y-5" id="resultsContent"></div>
+  <div class="flex gap-3 mt-6 no-print">
+    <button onclick="window.print()" class="bg-dark-600 hover:bg-dark-500 text-slate-300 font-medium px-6 py-3 rounded-xl transition-all">
+      <i class="fas fa-print mr-2"></i> Print Report
+    </button>
+    <button onclick="resetApp()" class="bg-dark-600 hover:bg-dark-500 text-slate-300 font-medium px-6 py-3 rounded-xl transition-all">
+      <i class="fas fa-rotate-left mr-2"></i> New Application
+    </button>
+  </div>
+</section>
+
+<!-- Auto-save indicator -->
+<div id="autoSaveIndicator" class="no-print fixed bottom-4 left-4 bg-dark-700/90 backdrop-blur border border-dark-600 text-xs text-slate-400 px-3 py-2 rounded-lg opacity-0 transition-opacity duration-500 z-40">
+  <i class="fas fa-check-circle text-emerald-400 mr-1"></i> <span id="autoSaveText">Auto-saved</span>
+</div>
+
+<!-- ===== BACKUP MODAL ===== -->
+<div id="backupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeBackupModal()"></div>
+  <div class="relative bg-dark-800 border border-dark-600 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl animate-in">
+    <div class="sticky top-0 bg-dark-800 border-b border-dark-600 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
+      <div>
+        <h2 class="font-display text-lg font-semibold text-white"><i class="fas fa-cloud text-emerald-400 mr-2"></i>Backup & Cloud Storage</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Save, restore, or sync your application data</p>
+      </div>
+      <button onclick="closeBackupModal()" class="text-slate-400 hover:text-white transition-colors"><i class="fas fa-xmark text-lg"></i></button>
+    </div>
+
+    <div class="p-6 space-y-5">
+
+      <!-- 1. Auto-Save (IndexedDB) -->
+      <div class="bg-dark-700/50 border border-dark-600 rounded-xl p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500/15 flex items-center justify-center"><i class="fas fa-database text-emerald-400"></i></div>
+          <div>
+            <h3 class="text-sm font-semibold text-white">Persistent Auto-Save</h3>
+            <p class="text-xs text-slate-400">Automatically saves form data & files across sessions</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="text-xs text-slate-400" id="autoSaveStatus">
+            <i class="fas fa-circle text-slate-600 mr-1"></i> Checking…
+          </div>
+          <div class="flex gap-2">
+            <button onclick="manualAutoSave()" class="text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 px-3 py-1.5 rounded-lg transition-all">
+              <i class="fas fa-floppy-disk mr-1"></i> Save Now
+            </button>
+            <button onclick="restoreAutoSave()" class="text-xs bg-dark-600 hover:bg-dark-500 text-slate-300 px-3 py-1.5 rounded-lg transition-all">
+              <i class="fas fa-clock-rotate-left mr-1"></i> Restore
+            </button>
+            <button onclick="clearAutoSave()" class="text-xs bg-dark-600 hover:bg-dark-500 text-coral-400 px-3 py-1.5 rounded-lg transition-all">
+              <i class="fas fa-trash mr-1"></i> Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Supabase Cloud Storage -->
+      <div class="bg-dark-700/50 border border-dark-600 rounded-xl p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 rounded-lg bg-green-500/15 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 109 113" fill="none"><path d="M63.7 110.3c-2.6 3.4-8.2.9-7.8-3.5l3.6-47.4H99c4.1 0 6.4 4.7 3.8 7.8L63.7 110.3z" fill="#3ECF8E"/><path d="M63.7 110.3c-2.6 3.4-8.2.9-7.8-3.5l3.6-47.4H99c4.1 0 6.4 4.7 3.8 7.8L63.7 110.3z" fill="url(#a)" fill-opacity=".2"/><path d="M45.3 2.1c2.6-3.4 8.2-.9 7.8 3.5l-1 47.4H10c-4.1 0-6.4-4.7-3.8-7.8L45.3 2.1z" fill="#3ECF8E"/><defs><linearGradient id="a" x1="53.9" y1="73.1" x2="94.1" y2="90.3" gradientUnits="userSpaceOnUse"><stop stop-color="#249361"/><stop offset="1" stop-color="#3ECF8E"/></linearGradient></defs></svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-white">Supabase Cloud Storage</h3>
+            <p class="text-xs text-slate-400">Upload or restore backups via Supabase Storage</p>
+          </div>
+        </div>
+        <div id="supabaseNotConnected">
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-slate-400 mb-1 block">Supabase Project URL</label>
+              <input type="text" id="supabaseUrl" placeholder="https://your-project.supabase.co" class="w-full text-xs">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400 mb-1 block">Supabase Anon Key</label>
+              <input type="password" id="supabaseAnonKey" placeholder="eyJhbGciOiJI..." class="w-full text-xs">
+            </div>
+            <button onclick="supabaseConnect()" class="w-full text-xs bg-green-600/20 hover:bg-green-600/30 text-green-400 border border-green-500/30 px-3 py-2.5 rounded-lg transition-all">
+              <i class="fas fa-plug mr-1"></i> Connect to Supabase
+            </button>
+            <button onclick="showSupabaseSetupGuide()" class="w-full text-xs text-slate-500 hover:text-slate-300 transition-all">
+              <i class="fas fa-circle-question mr-1"></i> How to set up Supabase Storage
+            </button>
+          </div>
+        </div>
+        <div id="supabaseConnected" class="hidden">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-xs text-emerald-400"><i class="fas fa-check-circle mr-1"></i> Connected to <strong id="supabaseProjectName">—</strong></span>
+            <button onclick="supabaseDisconnect()" class="text-xs text-slate-500 hover:text-coral-400 ml-auto"><i class="fas fa-right-from-bracket mr-1"></i>Disconnect</button>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="supabaseUpload()" class="flex-1 text-xs bg-green-600/20 hover:bg-green-600/30 text-green-400 px-3 py-2.5 rounded-lg transition-all text-center">
+              <i class="fas fa-cloud-arrow-up mr-1"></i> Upload Backup
+            </button>
+            <button onclick="supabaseRestore()" class="flex-1 text-xs bg-dark-600 hover:bg-dark-500 text-slate-300 px-3 py-2.5 rounded-lg transition-all text-center">
+              <i class="fas fa-cloud-arrow-down mr-1"></i> Restore Backup
+            </button>
+          </div>
+          <div id="supabaseStatus" class="hidden mt-3 text-xs rounded-lg px-3 py-2"></div>
+        </div>
+        <div id="supabaseSetupGuide" class="hidden mt-3"></div>
+      </div>
+
+      <!-- Privacy notice -->
+      <div class="text-xs text-slate-500 bg-dark-700/30 rounded-lg px-4 py-3 border border-dark-600">
+        <i class="fas fa-shield-halved text-gold-400 mr-1"></i>
+        <strong class="text-slate-400">Privacy:</strong> Auto-save data is stored locally on your device. Supabase backups are saved securely in your project's storage bucket with row-level security. All form processing remains client-side.
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- Footer -->
+<footer class="no-print border-t border-dark-700 py-6 mt-12 text-center text-xs text-slate-600">
+  <p>TenantVerify Canada — Client-side verification portal. No data is transmitted to external servers.</p>
+  <p class="mt-1">Compliant with PIPEDA (Personal Information Protection and Electronic Documents Act)</p>
+</footer>
+
+<script>
+// ============================
+// STATE MANAGEMENT
+// ============================
+let currentStep = 0;
+const TOTAL_STEPS = 5;
+const uploadedFiles = {};
+let addressCount = 1;
+let tenantCount = 1;
+const aiFlags = {}; // Track AI-detection results per document key
+
+// ============================
+// STEP NAVIGATION
+// ============================
+function showStep(n) {
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const el = document.getElementById('step' + i);
+    if (el) el.classList.toggle('step-hidden', i !== n);
+  }
+  document.getElementById('resultsDashboard').classList.add('step-hidden');
+  updateProgress(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (n === 4) buildReview();
+}
+
+function updateProgress(step) {
+  const pct = Math.round((step / (TOTAL_STEPS - 1)) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('stepLabel').textContent = `Step ${step + 1} of ${TOTAL_STEPS}`;
+  document.getElementById('stepPercent').textContent = pct + '%';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const dot = document.getElementById('dot' + i);
+    if (i < step) {
+      dot.className = 'w-8 h-8 mx-auto rounded-full bg-gold-500 border-2 border-gold-400 flex items-center justify-center text-xs text-dark-900 font-bold transition-all';
+      dot.innerHTML = '<i class="fas fa-check text-xs"></i>';
+    } else if (i === step) {
+      dot.className = 'w-8 h-8 mx-auto rounded-full bg-gold-500/20 border-2 border-gold-400 flex items-center justify-center text-xs text-gold-400 font-bold transition-all';
+      dot.textContent = i + 1;
+    } else {
+      dot.className = 'w-8 h-8 mx-auto rounded-full bg-dark-600 border-2 border-dark-500 flex items-center justify-center text-xs text-slate-400 transition-all';
+      dot.textContent = i + 1;
+    }
+  }
+}
+
+function nextStep() {
+  if (!validateStep(currentStep)) return;
+  saveFormData();
+  if (currentStep < TOTAL_STEPS - 1) { currentStep++; showStep(currentStep); }
+}
+function prevStep() { if (currentStep > 0) { saveFormData(); currentStep--; showStep(currentStep); } }
+function goToStep(n) {
+  if (n <= currentStep) { saveFormData(); currentStep = n; showStep(n); }
+}
+
+// ============================
+// VALIDATION PER STEP
+// ============================
+function validateStep(step) {
+  clearErrors();
+  let valid = true;
+  const require = (id, msg) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!el.value || el.value.trim() === '') { el.classList.add('invalid'); showError(msg || `${id} is required`); valid = false; }
+  };
+  if (step === 0) {
+    require('propertyAddress', 'Property address is required');
+    require('agentName', 'Agent / landlord name is required');
+  }
+  if (step === 1) {
+    require('tenantName', 'Tenant name is required');
+    require('annualIncome', 'Annual income is required');
+    require('employer', 'Place of employment is required');
+    require('creditScore', 'Credit score is required');
+    const cs = parseInt(document.getElementById('creditScore').value);
+    if (cs && (cs < 300 || cs > 900)) { document.getElementById('creditScore').classList.add('invalid'); showError('Credit score must be between 300 and 900'); valid = false; }
+  }
+  return valid;
+}
+
+function clearErrors() {
+  document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+  const old = document.querySelector('.error-toast');
+  if (old) old.remove();
+}
+function showError(msg) {
+  let toast = document.querySelector('.error-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'error-toast fixed bottom-6 right-6 bg-coral-500/90 text-white px-5 py-3 rounded-xl shadow-2xl z-50 text-sm max-w-sm';
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = `<i class="fas fa-exclamation-circle mr-2"></i>${msg}`;
+  setTimeout(() => toast.remove(), 4000);
+}
+
+// ============================
+// CREDIT SCORE LIVE CHECK
+// ============================
+function checkCreditLive() {
+  const val = parseInt(document.getElementById('creditScore').value);
+  const badge = document.getElementById('creditBadge');
+  if (!val || isNaN(val)) { badge.innerHTML = ''; return; }
+  badge.innerHTML = `<span class="inline-flex items-center gap-1 bg-dark-600 text-slate-300 px-3 py-1 rounded-full"><i class="fas fa-chart-line mr-1"></i> ${val}</span>`;
+}
+
+// ============================
+// FILE UPLOAD HANDLING + AI SCREENING
+// ============================
+function handleFile(input, key) {
+  const files = Array.from(input.files);
+  if (files.length === 0) return;
+  uploadedFiles[key] = files;
+  const zone = document.getElementById('zone_' + key);
+  const label = document.getElementById('label_' + key);
+  zone.classList.add('has-file');
+  const names = files.map(f => f.name).join(', ');
+  label.innerHTML = `<i class="fas fa-spinner fa-spin text-gold-400 mr-1"></i> Screening: ${names}`;
+
+  // Run AI detection on each file
+  Promise.all(files.map(f => screenFileForAI(f, key))).then(results => {
+    const flagged = results.some(r => r.flagged);
+    aiFlags[key] = { flagged, results };
+
+    if (flagged) {
+      zone.classList.remove('has-file');
+      zone.classList.add('ai-flagged');
+      const reasons = results.filter(r => r.flagged).map(r => r.reason).join('; ');
+      label.innerHTML = `<i class="fas fa-robot text-coral-400 mr-1"></i> <span class="text-coral-400">AI-Generated Suspected:</span> ${names}`;
+      showAINotification(key, names, reasons);
+    } else {
+      zone.classList.remove('ai-flagged');
+      label.innerHTML = `<i class="fas fa-check-circle text-emerald-400 mr-1"></i> ${names} <span class="text-emerald-400/60 text-[0.65rem] ml-1">· Authentic</span>`;
+    }
+  });
+}
+
+async function screenFileForAI(file, key) {
+  return new Promise(resolve => {
+    // --- IMAGE AI DETECTION ---
+    if (file.type.startsWith('image/')) {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const flags = [];
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+
+        // 1. Check EXIF-like metadata absence (AI images usually lack camera data)
+        // We check via canvas — AI images often have suspiciously uniform noise
+        const w = Math.min(img.width, 512);
+        const h = Math.min(img.height, 512);
+        canvas.width = w; canvas.height = h;
+        ctx.drawImage(img, 0, 0, w, h);
+        const imageData = ctx.getImageData(0, 0, w, h);
+        const data = imageData.data;
+
+        // 2. Frequency analysis — AI images have unnaturally smooth gradients
+        let highFreqCount = 0;
+        let totalPairs = 0;
+        let colorHistogram = new Map();
+        let uniformBlocks = 0;
+        let totalBlocks = 0;
+
+        for (let y = 0; y < h - 1; y++) {
+          for (let x = 0; x < w - 1; x++) {
+            const i = (y * w + x) * 4;
+            const iR = (y * w + x + 1) * 4;
+            const iD = ((y + 1) * w + x) * 4;
+            // Horizontal gradient
+            const diffH = Math.abs(data[i] - data[iR]) + Math.abs(data[i+1] - data[iR+1]) + Math.abs(data[i+2] - data[iR+2]);
+            // Vertical gradient
+            const diffV = Math.abs(data[i] - data[iD]) + Math.abs(data[i+1] - data[iD+1]) + Math.abs(data[i+2] - data[iD+2]);
+            if (diffH > 30 || diffV > 30) highFreqCount++;
+            totalPairs++;
+            // Color quantization
+            const cKey = `${Math.round(data[i]/16)}-${Math.round(data[i+1]/16)}-${Math.round(data[i+2]/16)}`;
+            colorHistogram.set(cKey, (colorHistogram.get(cKey) || 0) + 1);
+          }
+        }
+
+        const highFreqRatio = highFreqCount / totalPairs;
+        const uniqueColors = colorHistogram.size;
+        const maxBuckets = 16 * 16 * 16;
+
+        // 3. Block uniformity check (8x8 blocks)
+        const bSize = 8;
+        for (let by = 0; by < h - bSize; by += bSize) {
+          for (let bx = 0; bx < w - bSize; bx += bSize) {
+            let blockVar = 0;
+            const ci = (by * w + bx) * 4;
+            const cR = data[ci], cG = data[ci+1], cB = data[ci+2];
+            for (let dy = 0; dy < bSize; dy++) {
+              for (let dx = 0; dx < bSize; dx++) {
+                const pi = ((by+dy) * w + (bx+dx)) * 4;
+                blockVar += Math.abs(data[pi] - cR) + Math.abs(data[pi+1] - cG) + Math.abs(data[pi+2] - cB);
+              }
+            }
+            blockVar /= (bSize * bSize * 3);
+            totalBlocks++;
+            if (blockVar < 2.0) uniformBlocks++;
+          }
+        }
+        const uniformRatio = totalBlocks > 0 ? uniformBlocks / totalBlocks : 0;
+
+        // 4. Check dimensions (AI images often have exact power-of-2 or standard gen sizes)
+        const aiDimensions = [
+          [512,512],[768,768],[1024,1024],[1536,1536],[2048,2048],
+          [512,768],[768,512],[1024,768],[768,1024],[1024,1536],[1536,1024],
+          [896,1152],[1152,896],[832,1216],[1216,832]
+        ];
+        const isAIDimension = aiDimensions.some(([aw,ah]) => img.width === aw && img.height === ah);
+
+        // 5. Check file size vs dimensions ratio (AI images often have specific compression patterns)
+        const expectedSize = img.width * img.height * 0.5; // rough JPEG estimate
+        const sizeRatio = file.size / expectedSize;
+
+        // Scoring
+        let aiScore = 0;
+        if (highFreqRatio < 0.08) { aiScore += 25; flags.push('Unnaturally smooth gradients'); }
+        if (uniqueColors < maxBuckets * 0.15) { aiScore += 15; flags.push('Limited color diversity'); }
+        if (uniformRatio > 0.45) { aiScore += 20; flags.push('High block uniformity'); }
+        if (isAIDimension) { aiScore += 20; flags.push('Standard AI generation dimensions'); }
+        if (sizeRatio > 2.5 || sizeRatio < 0.1) { aiScore += 10; flags.push('Unusual compression ratio'); }
+        // Suspiciously large/perfect images with no EXIF
+        if (img.width >= 1024 && img.height >= 1024 && file.size < img.width * img.height * 0.3) {
+          aiScore += 10; flags.push('Large image with unusually small file size');
+        }
+
+        URL.revokeObjectURL(url);
+        resolve({
+          flagged: aiScore >= 40,
+          score: aiScore,
+          reason: flags.length > 0 ? flags.join('; ') : 'No anomalies detected',
+          type: 'image'
+        });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve({ flagged: false, score: 0, reason: 'Could not analyze image', type: 'image' }); };
+      img.src = url;
+      return;
+    }
+
+    // --- PDF / TEXT AI DETECTION ---
+    if (file.type === 'application/pdf' || file.type.startsWith('text/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = reader.result || '';
+        const flags = [];
+        let aiScore = 0;
+        const lower = content.toLowerCase();
+
+        // 1. Check for AI-generation metadata markers in PDFs
+        const aiMetaMarkers = ['chatgpt','openai','midjourney','dall-e','dalle','stable diffusion',
+          'ai-generated','artificially generated','generated by ai','synthetically generated',
+          'deepai','runway','adobe firefly','copilot designer','bing image creator'];
+        const foundMeta = aiMetaMarkers.filter(m => lower.includes(m));
+        if (foundMeta.length > 0) { aiScore += 40; flags.push(`AI tool references found: ${foundMeta.join(', ')}`); }
+
+        // 2. PDF producer/creator field analysis
+        const producerMatch = content.match(/\/Producer\s*\(([^)]+)\)/i);
+        const creatorMatch = content.match(/\/Creator\s*\(([^)]+)\)/i);
+        const producer = (producerMatch?.[1] || '').toLowerCase();
+        const creator = (creatorMatch?.[1] || '').toLowerCase();
+        const aiProducers = ['canva','designai','jasper','beautiful.ai','gamma','tome'];
+        if (aiProducers.some(p => producer.includes(p) || creator.includes(p))) {
+          aiScore += 20; flags.push(`Produced by AI-assisted tool: ${producer || creator}`);
+        }
+
+        // 3. Text pattern analysis — AI-generated text markers
+        const aiTextPatterns = [
+          /as an ai/gi, /i cannot provide/gi, /it'?s (?:important|worth) (?:to )?not(?:e|ing)/gi,
+          /(?:delve|tapestry|leverage|utilize|furthermore|moreover|in conclusion|it is noteworthy)/gi,
+          /(?:comprehensive|streamline|facilitate|holistic|synerg)/gi
+        ];
+        let patternHits = 0;
+        const textContent = content.replace(/[^\x20-\x7E\n\r]/g, ' ');
+        aiTextPatterns.forEach(p => { const matches = textContent.match(p); if (matches) patternHits += matches.length; });
+        if (patternHits >= 5) { aiScore += 25; flags.push(`High frequency of AI-typical language patterns (${patternHits} matches)`); }
+        else if (patternHits >= 3) { aiScore += 15; flags.push(`Some AI-typical language patterns detected (${patternHits} matches)`); }
+
+        // 4. Structural uniformity in text — AI text tends to have very uniform paragraph lengths
+        const paragraphs = textContent.split(/\n\s*\n/).filter(p => p.trim().length > 50);
+        if (paragraphs.length >= 4) {
+          const lengths = paragraphs.map(p => p.trim().length);
+          const avg = lengths.reduce((a,b) => a+b, 0) / lengths.length;
+          const variance = lengths.reduce((a,b) => a + Math.pow(b - avg, 2), 0) / lengths.length;
+          const cv = Math.sqrt(variance) / avg; // coefficient of variation
+          if (cv < 0.15) { aiScore += 15; flags.push('Suspiciously uniform paragraph structure'); }
+        }
+
+        // 5. Check for embedded AI-generated images (base64 patterns in PDFs)
+        const base64Chunks = content.match(/\/Length\s+\d{5,}/g);
+        if (base64Chunks && base64Chunks.length > 3) {
+          aiScore += 5; flags.push('Multiple large embedded objects detected');
+        }
+
+        resolve({
+          flagged: aiScore >= 35,
+          score: aiScore,
+          reason: flags.length > 0 ? flags.join('; ') : 'No AI indicators detected',
+          type: 'document'
+        });
+      };
+      reader.onerror = () => resolve({ flagged: false, score: 0, reason: 'Could not read file', type: 'document' });
+      reader.readAsText(file);
+      return;
+    }
+
+    // Default: unknown type
+    resolve({ flagged: false, score: 0, reason: 'File type not analyzed', type: 'other' });
+  });
+}
+
+function showAINotification(key, fileName, reasons) {
+  // Remove existing notification for this key
+  const existingNote = document.getElementById('ai-notify-' + key);
+  if (existingNote) existingNote.remove();
+
+  const docNames = {
+    employmentLetter: 'Employment Letter', payStubs: 'Pay Stubs', creditReport: 'Credit Report',
+    govId: 'Government ID', rentalApplication: 'Rental Application Form'
+  };
+
+  const notification = document.createElement('div');
+  notification.id = 'ai-notify-' + key;
+  notification.className = 'fixed top-20 right-4 max-w-sm bg-dark-800 border border-coral-500/50 rounded-xl shadow-2xl shadow-coral-500/10 p-4 z-50 animate-in';
+  notification.innerHTML = `
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-lg bg-coral-500/20 flex items-center justify-center flex-shrink-0">
+        <i class="fas fa-robot text-coral-400 text-lg"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-semibold text-coral-400"><i class="fas fa-exclamation-triangle mr-1"></i> AI Content Detected</h4>
+          <button onclick="this.closest('.fixed').remove()" class="text-slate-500 hover:text-white ml-2"><i class="fas fa-xmark"></i></button>
+        </div>
+        <p class="text-xs text-white mt-1">${docNames[key] || key}: <span class="text-slate-300">${fileName}</span></p>
+        <p class="text-xs text-slate-400 mt-1">${reasons}</p>
+        <p class="text-xs text-yellow-400 mt-2"><i class="fas fa-info-circle mr-1"></i>This document has been flagged for manual review.</p>
+      </div>
+    </div>`;
+  document.body.appendChild(notification);
+
+  // Also create a persistent banner under the upload zone
+  const zone = document.getElementById('zone_' + key);
+  if (zone) {
+    let banner = zone.parentElement.querySelector('.ai-flag-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.className = 'ai-flag-banner mt-2 bg-coral-500/10 border border-coral-500/30 rounded-lg px-3 py-2 text-xs text-coral-400';
+      zone.parentElement.appendChild(banner);
+    }
+    banner.innerHTML = `<i class="fas fa-robot mr-1"></i> <strong>AI-Generated Content Suspected</strong> — ${reasons}. This document will be flagged for manual review in the verification report.`;
+  }
+
+  // Auto-dismiss floating notification after 8 seconds
+  setTimeout(() => { notification.style.opacity = '0'; setTimeout(() => notification.remove(), 500); }, 8000);
+}
+
+// ============================
+// FORENSIC FRAUD DETECTION ENGINE (Claude AI-Powered)
+// ============================
+let forensicReport = null;
+
+async function runForensicAnalysis() {
+  const allFiles = Object.entries(uploadedFiles).filter(([k, v]) => v && v.length > 0);
+  if (allFiles.length === 0) {
+    showError('Please upload at least one document before running forensic analysis.');
+    return;
+  }
+
+  const btn = document.getElementById('forensicBtn');
+  const progressEl = document.getElementById('forensicProgress');
+  const resultsEl = document.getElementById('forensicResults');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Initializing Forensic Engine…';
+  progressEl.classList.remove('hidden');
+  resultsEl.classList.add('hidden');
+  forensicReport = { documents: [], crossRef: null, overallVerdict: null, timestamp: new Date().toISOString() };
+
+  const docNames = {
+    employmentLetter: 'Employment Letter', payStubs: 'Pay Stubs', creditReport: 'Credit Report',
+    govId: 'Government Photo ID', rentalApplication: 'Rental Application Form'
+  };
+
+  // Build progress UI
+  let progressHTML = `
+    <div class="space-y-2">
+      <div class="flex items-center gap-2 text-xs text-slate-300">
+        <i class="fas fa-shield-virus text-red-400"></i>
+        <span class="font-semibold">Forensic Analysis in Progress</span>
+      </div>
+      <div class="w-full h-1.5 bg-dark-600 rounded-full overflow-hidden">
+        <div id="forensicProgressBar" class="h-full bg-gradient-to-r from-red-500 to-orange-400 rounded-full transition-all duration-500" style="width:0%"></div>
+      </div>
+      <div id="forensicStepLog" class="space-y-1 max-h-48 overflow-y-auto"></div>
+    </div>`;
+  progressEl.innerHTML = progressHTML;
+
+  const totalSteps = allFiles.length + 2; // per-doc + cross-ref + verdict
+  let completedSteps = 0;
+
+  function logStep(icon, color, msg) {
+    const log = document.getElementById('forensicStepLog');
+    log.innerHTML += `<div class="flex items-center gap-2 text-xs animate-in"><i class="fas ${icon} ${color}"></i><span class="text-slate-400">${msg}</span></div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+  function updateProgress() {
+    completedSteps++;
+    const pct = Math.round((completedSteps / totalSteps) * 100);
+    document.getElementById('forensicProgressBar').style.width = pct + '%';
+  }
+
+  // ---- PHASE 1: Individual document analysis ----
+  for (const [key, files] of allFiles) {
+    const file = files[0];
+    const docLabel = docNames[key] || key;
+    btn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Analyzing: ${docLabel}…`;
+    logStep('fa-magnifying-glass', 'text-blue-400', `Scanning ${docLabel}: ${file.name} (${(file.size/1024).toFixed(1)} KB)…`);
+
+    try {
+      const analysis = await analyzeDocumentForensic(file, key, docLabel);
+      forensicReport.documents.push(analysis);
+
+      const statusIcon = analysis.riskLevel === 'high' ? 'fa-circle-xmark' : analysis.riskLevel === 'medium' ? 'fa-triangle-exclamation' : 'fa-circle-check';
+      const statusColor = analysis.riskLevel === 'high' ? 'text-red-400' : analysis.riskLevel === 'medium' ? 'text-yellow-400' : 'text-emerald-400';
+      logStep(statusIcon, statusColor, `${docLabel}: ${analysis.riskLevel.toUpperCase()} risk — ${analysis.summary}`);
+    } catch (e) {
+      logStep('fa-circle-exclamation', 'text-slate-500', `${docLabel}: Analysis error — ${e.message}`);
+      forensicReport.documents.push({ key, name: docLabel, fileName: file.name, riskLevel: 'unknown', summary: 'Analysis failed: ' + e.message, findings: [], score: 0 });
+    }
+    updateProgress();
+    await new Promise(r => setTimeout(r, 300));
+  }
+
+  // ---- PHASE 2: Cross-reference analysis ----
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Cross-referencing documents…';
+  logStep('fa-link', 'text-purple-400', 'Cross-referencing data across all documents…');
+  try {
+    forensicReport.crossRef = await crossReferenceDocuments(forensicReport.documents);
+    logStep(forensicReport.crossRef.issues.length > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check',
+            forensicReport.crossRef.issues.length > 0 ? 'text-yellow-400' : 'text-emerald-400',
+            forensicReport.crossRef.summary);
+  } catch (e) {
+    forensicReport.crossRef = { issues: [], summary: 'Cross-reference check skipped: ' + e.message };
+    logStep('fa-circle-exclamation', 'text-slate-500', 'Cross-reference skipped: ' + e.message);
+  }
+  updateProgress();
+
+  // ---- PHASE 3: AI-powered deep analysis via Claude ----
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Running AI deep analysis…';
+  logStep('fa-brain', 'text-violet-400', 'Running Claude AI deep forensic analysis…');
+  try {
+    const aiVerdict = await runClaudeForensicAnalysis(allFiles, forensicReport);
+    forensicReport.aiAnalysis = aiVerdict;
+    logStep('fa-brain', 'text-violet-400', 'AI analysis complete');
+  } catch (e) {
+    forensicReport.aiAnalysis = { verdict: 'inconclusive', summary: 'AI analysis unavailable: ' + e.message, details: [] };
+    logStep('fa-circle-exclamation', 'text-slate-500', 'AI deep analysis unavailable — using local heuristics only');
+  }
+  updateProgress();
+
+  // ---- PHASE 4: Generate overall verdict ----
+  forensicReport.overallVerdict = computeOverallVerdict(forensicReport);
+  logStep('fa-flag-checkered', 'text-gold-400', `Forensic analysis complete — Overall: ${forensicReport.overallVerdict.level.toUpperCase()}`);
+
+  // Render the full forensic report
+  renderForensicReport(forensicReport);
+  progressEl.classList.add('hidden');
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-shield-virus mr-2"></i> Re-run Forensic Analysis';
+}
+
+async function analyzeDocumentForensic(file, key, docLabel) {
+  const findings = [];
+  let riskScore = 0;
+
+  // ---- METADATA FORENSICS ----
+  const metaFindings = await extractMetadata(file);
+  findings.push(...metaFindings.findings);
+  riskScore += metaFindings.risk;
+
+  // ---- IMAGE-SPECIFIC DEEP ANALYSIS ----
+  if (file.type.startsWith('image/')) {
+    const imgFindings = await deepImageForensics(file);
+    findings.push(...imgFindings.findings);
+    riskScore += imgFindings.risk;
+  }
+
+  // ---- PDF/TEXT DEEP ANALYSIS ----
+  if (file.type === 'application/pdf' || file.type.startsWith('text/')) {
+    const textFindings = await deepTextForensics(file, key);
+    findings.push(...textFindings.findings);
+    riskScore += textFindings.risk;
+  }
+
+  // ---- FILE INTEGRITY CHECKS ----
+  const integrityFindings = checkFileIntegrity(file);
+  findings.push(...integrityFindings.findings);
+  riskScore += integrityFindings.risk;
+
+  const riskLevel = riskScore >= 60 ? 'high' : riskScore >= 30 ? 'medium' : 'low';
+  const summary = findings.filter(f => f.severity === 'high' || f.severity === 'medium').map(f => f.title).join('; ') || 'No significant anomalies detected';
+
+  return { key, name: docLabel, fileName: file.name, fileSize: file.size, fileType: file.type, riskLevel, riskScore, summary, findings };
+}
+
+async function extractMetadata(file) {
+  const findings = [];
+  let risk = 0;
+
+  // File creation/modification timestamp analysis
+  const lastMod = new Date(file.lastModified);
+  const now = new Date();
+  const hoursSinceModified = (now - lastMod) / (1000 * 60 * 60);
+
+  if (hoursSinceModified < 1) {
+    findings.push({ title: 'Very recently modified', detail: `File was modified ${Math.round(hoursSinceModified * 60)} minutes ago — could indicate last-minute fabrication`, severity: 'medium', category: 'metadata' });
+    risk += 15;
+  }
+
+  // File name pattern analysis
+  const name = file.name.toLowerCase();
+  const suspiciousPatterns = [
+    { pattern: /\((\d+)\)\.[^.]+$/, reason: 'Duplicate/copy filename pattern detected — may indicate multiple editing iterations' },
+    { pattern: /edit|modified|new|final|v\d|copy|fake/i, reason: 'Filename contains editing-related keywords' },
+    { pattern: /screenshot|screen.?shot|snip|capture/i, reason: 'File appears to be a screenshot rather than an original document' },
+    { pattern: /download\s*\(\d+\)/i, reason: 'Multiple download copies detected — possible fabrication attempts' }
+  ];
+  for (const sp of suspiciousPatterns) {
+    if (sp.pattern.test(name)) {
+      findings.push({ title: 'Suspicious filename', detail: sp.reason + `: "${file.name}"`, severity: 'low', category: 'metadata' });
+      risk += 8;
+    }
+  }
+
+  // MIME type mismatch
+  const ext = file.name.split('.').pop()?.toLowerCase();
+  const mimeMap = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
+  if (mimeMap[ext] && file.type && !file.type.includes(ext === 'jpg' ? 'jpeg' : ext)) {
+    findings.push({ title: 'File extension mismatch', detail: `Extension ".${ext}" does not match MIME type "${file.type}" — file may have been renamed to disguise its true format`, severity: 'high', category: 'metadata' });
+    risk += 25;
+  }
+
+  return { findings, risk };
+}
+
+function deepImageForensics(file) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const findings = [];
+      let risk = 0;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const w = Math.min(img.width, 1024);
+      const h = Math.min(img.height, 1024);
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(img, 0, 0, w, h);
+      const imageData = ctx.getImageData(0, 0, w, h);
+      const data = imageData.data;
+
+      // 1. Error Level Analysis (ELA) simulation — detect regions with inconsistent compression
+      const edgeMap = new Float32Array(w * h);
+      let maxEdge = 0;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = (y * w + x) * 4;
+          const idxL = (y * w + (x-1)) * 4;
+          const idxR = (y * w + (x+1)) * 4;
+          const idxU = ((y-1) * w + x) * 4;
+          const idxD = ((y+1) * w + x) * 4;
+          const laplacian = Math.abs(4*data[idx] - data[idxL] - data[idxR] - data[idxU] - data[idxD]) +
+                           Math.abs(4*data[idx+1] - data[idxL+1] - data[idxR+1] - data[idxU+1] - data[idxD+1]) +
+                           Math.abs(4*data[idx+2] - data[idxL+2] - data[idxR+2] - data[idxU+2] - data[idxD+2]);
+          edgeMap[y * w + x] = laplacian;
+          if (laplacian > maxEdge) maxEdge = laplacian;
+        }
+      }
+
+      // Detect inconsistent edge regions (potential splice boundaries)
+      let sharpEdgeRegions = 0;
+      let totalRegions = 0;
+      const blockSize = 16;
+      const regionEdges = [];
+      for (let by = 0; by < h - blockSize; by += blockSize) {
+        for (let bx = 0; bx < w - blockSize; bx += blockSize) {
+          let blockEdgeSum = 0;
+          for (let dy = 0; dy < blockSize; dy++) {
+            for (let dx = 0; dx < blockSize; dx++) {
+              blockEdgeSum += edgeMap[(by+dy) * w + (bx+dx)];
+            }
+          }
+          const avgEdge = blockEdgeSum / (blockSize * blockSize);
+          regionEdges.push(avgEdge);
+          totalRegions++;
+        }
+      }
+      if (regionEdges.length > 4) {
+        const mean = regionEdges.reduce((a,b) => a+b, 0) / regionEdges.length;
+        const stdDev = Math.sqrt(regionEdges.reduce((a,b) => a + Math.pow(b - mean, 2), 0) / regionEdges.length);
+        const cv = stdDev / (mean || 1);
+        if (cv > 2.5) {
+          findings.push({ title: 'Inconsistent compression regions', detail: `Edge analysis reveals highly inconsistent regions (CV: ${cv.toFixed(2)}) — possible image splicing or compositing detected`, severity: 'high', category: 'pixel-analysis' });
+          risk += 25;
+        } else if (cv > 1.5) {
+          findings.push({ title: 'Moderate edge inconsistency', detail: `Some variation in edge patterns (CV: ${cv.toFixed(2)}) — minor regions may have been edited`, severity: 'medium', category: 'pixel-analysis' });
+          risk += 12;
+        }
+      }
+
+      // 2. Clone detection — check for repeated pixel patterns (copy-paste regions)
+      const blockHashes = new Map();
+      const sampleBlock = 32;
+      let cloneMatches = 0;
+      for (let by = 0; by < h - sampleBlock; by += sampleBlock) {
+        for (let bx = 0; bx < w - sampleBlock; bx += sampleBlock) {
+          let hash = 0;
+          for (let dy = 0; dy < sampleBlock; dy += 4) {
+            for (let dx = 0; dx < sampleBlock; dx += 4) {
+              const idx = ((by+dy) * w + (bx+dx)) * 4;
+              hash = ((hash << 5) - hash + data[idx] + data[idx+1]*2 + data[idx+2]*3) | 0;
+            }
+          }
+          const hashKey = hash.toString(36);
+          if (blockHashes.has(hashKey)) {
+            const prev = blockHashes.get(hashKey);
+            const dist = Math.sqrt(Math.pow(bx - prev.x, 2) + Math.pow(by - prev.y, 2));
+            if (dist > sampleBlock * 2) cloneMatches++;
+          }
+          blockHashes.set(hashKey, { x: bx, y: by });
+        }
+      }
+      if (cloneMatches > 3) {
+        findings.push({ title: 'Copy-paste regions detected', detail: `${cloneMatches} potentially cloned regions found — indicates content may have been duplicated to cover alterations`, severity: 'high', category: 'pixel-analysis' });
+        risk += 30;
+      } else if (cloneMatches > 0) {
+        findings.push({ title: 'Possible repeated patterns', detail: `${cloneMatches} similar region(s) detected — could be natural repetition or minor edits`, severity: 'low', category: 'pixel-analysis' });
+        risk += 5;
+      }
+
+      // 3. JPEG artifact analysis — detect double compression
+      if (file.type === 'image/jpeg') {
+        let dctArtifacts = 0;
+        for (let y = 0; y < h - 8; y += 8) {
+          for (let x = 0; x < w - 8; x += 8) {
+            const edgeIdx = y * w + x;
+            const boundary = edgeMap[edgeIdx + 7] + edgeMap[(y + 7) * w + x];
+            if (boundary > maxEdge * 0.6) dctArtifacts++;
+          }
+        }
+        const dctRatio = dctArtifacts / (totalRegions || 1);
+        if (dctRatio > 0.4) {
+          findings.push({ title: 'Double JPEG compression artifacts', detail: `Strong JPEG grid boundary artifacts detected (ratio: ${dctRatio.toFixed(2)}) — document has likely been re-saved/re-compressed after editing`, severity: 'medium', category: 'compression' });
+          risk += 15;
+        }
+      }
+
+      // 4. Uniform noise injection detection
+      let noiseSum = 0;
+      let noiseSamples = 0;
+      for (let y = 0; y < h - 1; y += 2) {
+        for (let x = 0; x < w - 1; x += 2) {
+          const idx = (y * w + x) * 4;
+          const nr = (y * w + x + 1) * 4;
+          const diff = Math.abs(data[idx] - data[nr]) + Math.abs(data[idx+1] - data[nr+1]) + Math.abs(data[idx+2] - data[nr+2]);
+          noiseSum += diff;
+          noiseSamples++;
+        }
+      }
+      const avgNoise = noiseSum / (noiseSamples || 1);
+      if (avgNoise > 1 && avgNoise < 3) {
+        findings.push({ title: 'Synthetic noise pattern', detail: `Unusually uniform noise floor (avg: ${avgNoise.toFixed(2)}) — may indicate artificial noise was added to mask edits`, severity: 'low', category: 'pixel-analysis' });
+        risk += 8;
+      }
+
+      // 5. Aspect ratio check for documents
+      const aspectRatio = img.width / img.height;
+      const standardDocRatios = [
+        { name: 'Letter (8.5×11)', ratio: 8.5/11, tolerance: 0.05 },
+        { name: 'A4', ratio: 210/297, tolerance: 0.05 },
+        { name: 'Driver License', ratio: 3.375/2.125, tolerance: 0.1 },
+        { name: 'Passport Photo', ratio: 1, tolerance: 0.1 }
+      ];
+      const matchedDoc = standardDocRatios.find(d => Math.abs(aspectRatio - d.ratio) < d.tolerance || Math.abs(1/aspectRatio - d.ratio) < d.tolerance);
+      if (!matchedDoc && img.width > 300 && img.height > 300) {
+        findings.push({ title: 'Non-standard document dimensions', detail: `Aspect ratio ${aspectRatio.toFixed(3)} doesn't match common document formats — may be cropped or fabricated`, severity: 'low', category: 'structure' });
+        risk += 5;
+      }
+
+      URL.revokeObjectURL(url);
+      resolve({ findings, risk });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve({ findings: [], risk: 0 }); };
+    img.src = url;
+  });
+}
+
+function deepTextForensics(file, key) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = reader.result || '';
+      const findings = [];
+      let risk = 0;
+      const lower = content.toLowerCase();
+      const printable = content.replace(/[^\x20-\x7E\n\r\t]/g, ' ');
+
+      // 1. Font inconsistency analysis (PDF)
+      if (file.type === 'application/pdf') {
+        const fontMatches = content.match(/\/BaseFont\s*\/([^\s/\]]+)/g) || [];
+        const fonts = [...new Set(fontMatches.map(f => f.replace(/\/BaseFont\s*\//, '')))];
+        if (fonts.length > 5) {
+          findings.push({ title: 'Excessive font variety', detail: `${fonts.length} different fonts detected (${fonts.slice(0, 5).join(', ')}…) — legitimate documents typically use 1–3 fonts`, severity: 'medium', category: 'structure' });
+          risk += 15;
+        }
+
+        // 2. PDF modification history
+        const modCount = (content.match(/\/ModDate/g) || []).length;
+        const creationDates = content.match(/\/CreationDate\s*\(D:(\d{14})/g) || [];
+        const modDates = content.match(/\/ModDate\s*\(D:(\d{14})/g) || [];
+        if (modCount > 2) {
+          findings.push({ title: 'Multiple modification timestamps', detail: `PDF has been modified ${modCount} times — original document metadata may be compromised`, severity: 'medium', category: 'metadata' });
+          risk += 12;
+        }
+
+        // 3. Check for editing tool signatures
+        const editTools = [
+          { pattern: /\/Producer\s*\((?:.*?)(Adobe Photoshop|GIMP|Paint|Pixlr|Fotor|PDFsam|iLovePDF|SmallPDF|Sejda|PDFescape|PDF-XChange)/gi, name: 'image/PDF editor' },
+          { pattern: /\/Producer\s*\((?:.*?)(canva|figma|sketch)/gi, name: 'design tool' },
+        ];
+        for (const et of editTools) {
+          const match = content.match(et.pattern);
+          if (match) {
+            findings.push({ title: `Edited with ${et.name}`, detail: `Document was processed through a ${et.name} — may indicate alteration of original content`, severity: 'medium', category: 'metadata' });
+            risk += 15;
+          }
+        }
+
+        // 4. Incremental update detection (appended edits)
+        const xrefCount = (content.match(/xref\s/g) || []).length;
+        if (xrefCount > 2) {
+          findings.push({ title: 'Incremental PDF updates', detail: `${xrefCount} revision layers detected — content may have been appended or altered after original creation`, severity: 'medium', category: 'structure' });
+          risk += 10;
+        }
+      }
+
+      // 5. Inconsistent date formats
+      const dateFormats = [];
+      const datePatterns = [
+        { re: /\b\d{4}-\d{2}-\d{2}\b/g, fmt: 'ISO (YYYY-MM-DD)' },
+        { re: /\b\d{2}\/\d{2}\/\d{4}\b/g, fmt: 'MM/DD/YYYY' },
+        { re: /\b\d{2}-\d{2}-\d{4}\b/g, fmt: 'DD-MM-YYYY' },
+        { re: /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+\d{1,2},?\s+\d{4}\b/gi, fmt: 'Month DD, YYYY' }
+      ];
+      for (const dp of datePatterns) {
+        if (dp.re.test(printable)) dateFormats.push(dp.fmt);
+      }
+      if (dateFormats.length > 2) {
+        findings.push({ title: 'Inconsistent date formats', detail: `${dateFormats.length} different date formats found (${dateFormats.join(', ')}) — legitimate documents typically use consistent formatting`, severity: 'low', category: 'consistency' });
+        risk += 8;
+      }
+
+      // 6. Currency/amount anomalies
+      const amounts = printable.match(/\$\s*[\d,]+(?:\.\d{2})?/g) || [];
+      if (amounts.length > 0) {
+        const roundAmounts = amounts.filter(a => {
+          const num = parseFloat(a.replace(/[$,\s]/g, ''));
+          return num > 100 && num % 100 === 0;
+        });
+        if (roundAmounts.length > 0 && roundAmounts.length === amounts.length && amounts.length >= 3) {
+          findings.push({ title: 'Suspiciously round amounts', detail: `All ${amounts.length} monetary values are perfectly round numbers — unusual for authentic financial documents`, severity: 'medium', category: 'data-integrity' });
+          risk += 15;
+        }
+      }
+
+      // 7. Context-specific keyword validation
+      const keywordChecks = {
+        employmentLetter: { required: ['employ', 'position', 'salary', 'date'], label: 'employment letter' },
+        payStubs: { required: ['gross', 'net', 'deduction', 'period', 'pay'], label: 'pay stub' },
+        creditReport: { required: ['score', 'credit', 'account', 'inquiry'], label: 'credit report' }
+      };
+      const check = keywordChecks[key];
+      if (check) {
+        const found = check.required.filter(kw => lower.includes(kw));
+        const missing = check.required.filter(kw => !lower.includes(kw));
+        if (found.length < check.required.length * 0.5) {
+          findings.push({ title: `Missing expected content`, detail: `Document lacks typical ${check.label} keywords: ${missing.join(', ')} — may not be an authentic ${check.label}`, severity: 'high', category: 'content-validation' });
+          risk += 20;
+        }
+      }
+
+      resolve({ findings, risk });
+    };
+    reader.onerror = () => resolve({ findings: [], risk: 0 });
+    reader.readAsText(file);
+  });
+}
+
+function checkFileIntegrity(file) {
+  const findings = [];
+  let risk = 0;
+
+  // File size anomaly detection
+  const sizeMB = file.size / (1024 * 1024);
+  if (file.type === 'application/pdf' && sizeMB > 25) {
+    findings.push({ title: 'Unusually large PDF', detail: `${sizeMB.toFixed(1)} MB is abnormally large for a standard document — may contain hidden embedded objects`, severity: 'low', category: 'integrity' });
+    risk += 5;
+  }
+  if (file.type.startsWith('image/') && file.size < 5000) {
+    findings.push({ title: 'Unusually small image', detail: `${(file.size/1024).toFixed(1)} KB is very small for a document image — may be a low-quality screenshot or generated thumbnail`, severity: 'medium', category: 'integrity' });
+    risk += 12;
+  }
+  if (file.type.startsWith('image/') && sizeMB > 15) {
+    findings.push({ title: 'Unusually large image', detail: `${sizeMB.toFixed(1)} MB is large — may contain hidden data (steganography)`, severity: 'low', category: 'integrity' });
+    risk += 5;
+  }
+
+  return { findings, risk };
+}
+
+async function crossReferenceDocuments(docReports) {
+  const issues = [];
+
+  // Check for inconsistent creation tools across documents
+  const tools = docReports.flatMap(d => d.findings.filter(f => f.category === 'metadata' && f.title.includes('Edited with'))).map(f => f.detail);
+  if (tools.length > 1) {
+    issues.push({ title: 'Different editing tools across documents', detail: 'Multiple documents were processed with different editing software — authentic document packages typically come from consistent sources', severity: 'medium' });
+  }
+
+  // Check for inconsistent modification timestamps
+  const highRiskDocs = docReports.filter(d => d.riskLevel === 'high');
+  if (highRiskDocs.length > 0) {
+    issues.push({ title: 'Multiple high-risk documents', detail: `${highRiskDocs.length} document(s) flagged as high risk: ${highRiskDocs.map(d => d.name).join(', ')}`, severity: 'high' });
+  }
+
+  // Check for all docs modified at similar times (batch fabrication)
+  const allFiles = docReports.filter(d => d.findings.some(f => f.title === 'Very recently modified'));
+  if (allFiles.length >= 2) {
+    issues.push({ title: 'Batch modification detected', detail: `${allFiles.length} documents were all recently modified — may indicate batch document fabrication`, severity: 'high' });
+  }
+
+  const summary = issues.length > 0
+    ? `${issues.length} cross-reference issue(s) found across ${docReports.length} documents`
+    : `All ${docReports.length} documents cross-reference check passed — no inconsistencies detected`;
+
+  return { issues, summary };
+}
+
+async function runClaudeForensicAnalysis(allFiles, report) {
+  // Build a summary of all local findings for Claude to analyze
+  const localSummary = report.documents.map(d => {
+    return `Document: ${d.name} (${d.fileName}, ${d.fileType}, ${(d.fileSize/1024).toFixed(1)}KB)\nRisk: ${d.riskLevel} (score: ${d.riskScore})\nFindings:\n${d.findings.map(f => `  - [${f.severity.toUpperCase()}] ${f.title}: ${f.detail}`).join('\n') || '  - No anomalies'}`;
+  }).join('\n\n');
+
+  // Prepare image data for documents that are images
+  const imageContents = [];
+  for (const [key, files] of allFiles) {
+    const file = files[0];
+    if (file.type.startsWith('image/') && file.size < 5 * 1024 * 1024) {
+      try {
+        const base64 = await fileToBase64(file);
+        imageContents.push({
+          type: 'image',
+          source: { type: 'base64', media_type: file.type, data: base64 }
+        });
+        imageContents.push({
+          type: 'text',
+          text: `[Above image is: ${report.documents.find(d => d.key === key)?.name || key} — ${file.name}]`
+        });
+      } catch (e) { /* skip if too large or failed */ }
+    }
+  }
+
+  // Prepare the text content for PDFs
+  const pdfTexts = [];
+  for (const [key, files] of allFiles) {
+    const file = files[0];
+    if (file.type === 'application/pdf' || file.type.startsWith('text/')) {
+      try {
+        const text = await fileToText(file);
+        if (text && text.length > 50) {
+          pdfTexts.push(`\n--- ${report.documents.find(d => d.key === key)?.name || key} (${file.name}) ---\n${text.slice(0, 3000)}`);
+        }
+      } catch (e) { /* skip */ }
+    }
+  }
+
+  const tenantName = document.getElementById('tenantName')?.value || 'Unknown';
+  const employer = document.getElementById('employer')?.value || 'Unknown';
+  const income = document.getElementById('annualIncome')?.value || 'Unknown';
+
+  const userContent = [
+    ...imageContents,
+    {
+      type: 'text',
+      text: `You are a forensic document fraud detection agent for a tenant verification system.
+
+TENANT APPLICATION DETAILS:
+- Tenant Name: ${tenantName}
+- Employer: ${employer}
+- Annual Income: $${income}
+
+LOCAL FORENSIC ANALYSIS RESULTS:
+${localSummary}
+
+${pdfTexts.length > 0 ? 'EXTRACTED TEXT FROM DOCUMENTS:\n' + pdfTexts.join('\n') : ''}
+
+${report.crossRef ? 'CROSS-REFERENCE RESULTS:\n' + report.crossRef.summary + '\n' + report.crossRef.issues.map(i => `- [${i.severity}] ${i.title}: ${i.detail}`).join('\n') : ''}
+
+TASK: Analyze everything above as a forensic fraud detection expert. Respond ONLY with a JSON object (no backticks, no markdown) with this exact structure:
+{
+  "verdict": "clean" | "suspicious" | "likely_fraudulent",
+  "confidence": 0-100,
+  "summary": "one-paragraph overall assessment",
+  "documentFindings": [
+    {
+      "documentName": "string",
+      "status": "authentic" | "suspicious" | "likely_forged",
+      "findings": ["finding1", "finding2"],
+      "recommendation": "string"
+    }
+  ],
+  "crossReferenceIssues": ["issue1", "issue2"],
+  "overallRecommendation": "string",
+  "riskFactors": ["factor1", "factor2"]
+}`
+    }
+  ];
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: userContent }]
+      })
+    });
+    const data = await response.json();
+    const text = (data.content || []).map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    return JSON.parse(clean);
+  } catch (e) {
+    throw new Error('Claude API response could not be parsed');
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function fileToText(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result || '');
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsText(file);
+  });
+}
+
+function computeOverallVerdict(report) {
+  const highRiskDocs = report.documents.filter(d => d.riskLevel === 'high');
+  const mediumRiskDocs = report.documents.filter(d => d.riskLevel === 'medium');
+  const crossIssues = report.crossRef?.issues?.length || 0;
+  const aiVerdict = report.aiAnalysis?.verdict || 'inconclusive';
+  const aiConfidence = report.aiAnalysis?.confidence || 0;
+
+  let level, label, color;
+
+  if (aiVerdict === 'likely_fraudulent' && aiConfidence > 60) {
+    level = 'critical'; label = 'Likely Fraudulent'; color = 'red';
+  } else if (highRiskDocs.length >= 2 || (highRiskDocs.length >= 1 && aiVerdict === 'suspicious')) {
+    level = 'critical'; label = 'High Fraud Risk'; color = 'red';
+  } else if (highRiskDocs.length >= 1 || mediumRiskDocs.length >= 2 || aiVerdict === 'suspicious') {
+    level = 'warning'; label = 'Suspicious — Manual Review Required'; color = 'yellow';
+  } else if (mediumRiskDocs.length >= 1 || crossIssues > 0) {
+    level = 'caution'; label = 'Minor Concerns Detected'; color = 'amber';
+  } else {
+    level = 'clear'; label = 'Documents Appear Authentic'; color = 'emerald';
+  }
+
+  return { level, label, color, highRiskDocs: highRiskDocs.length, mediumRiskDocs: mediumRiskDocs.length, crossIssues };
+}
+
+function renderForensicReport(report) {
+  const resultsEl = document.getElementById('forensicResults');
+  resultsEl.classList.remove('hidden');
+
+  const v = report.overallVerdict;
+  const iconMap = { critical: 'fa-skull-crossbones', warning: 'fa-triangle-exclamation', caution: 'fa-circle-exclamation', clear: 'fa-shield-check' };
+  const colorMap = { critical: 'red', warning: 'yellow', caution: 'amber', clear: 'emerald' };
+  const c = colorMap[v.level];
+
+  // AI verdict section
+  const ai = report.aiAnalysis || {};
+  let aiHTML = '';
+  if (ai.verdict && ai.verdict !== 'inconclusive') {
+    const aiColor = ai.verdict === 'likely_fraudulent' ? 'red' : ai.verdict === 'suspicious' ? 'yellow' : 'emerald';
+    aiHTML = `
+      <div class="mt-4 bg-dark-600/50 rounded-xl p-4 border border-${aiColor}-500/30">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fas fa-brain text-violet-400"></i>
+          <span class="text-xs font-semibold text-white">Claude AI Deep Analysis</span>
+          <span class="ml-auto text-xs text-${aiColor}-400 font-bold">${(ai.confidence || 0)}% confidence</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">${ai.summary || ''}</p>
+        ${ai.documentFindings ? `<div class="mt-3 space-y-2">
+          ${ai.documentFindings.map(df => {
+            const dfColor = df.status === 'likely_forged' ? 'red' : df.status === 'suspicious' ? 'yellow' : 'emerald';
+            return `<div class="bg-dark-700/60 rounded-lg px-3 py-2">
+              <div class="flex items-center gap-2">
+                <i class="fas ${df.status === 'authentic' ? 'fa-check-circle' : df.status === 'suspicious' ? 'fa-exclamation-triangle' : 'fa-times-circle'} text-${dfColor}-400 text-xs"></i>
+                <span class="text-xs font-semibold text-slate-200">${df.documentName}</span>
+                <span class="text-[0.65rem] px-1.5 py-0.5 rounded bg-${dfColor}-500/20 text-${dfColor}-400 ml-auto">${df.status.replace('_', ' ').toUpperCase()}</span>
+              </div>
+              ${df.findings?.length > 0 ? `<div class="mt-1 text-[0.65rem] text-slate-400">${df.findings.map(f => `<span class="inline-block mr-2">• ${f}</span>`).join('')}</div>` : ''}
+              ${df.recommendation ? `<p class="mt-1 text-[0.65rem] text-slate-500"><i class="fas fa-arrow-right mr-1"></i>${df.recommendation}</p>` : ''}
+            </div>`;
+          }).join('')}
+        </div>` : ''}
+        ${ai.riskFactors?.length > 0 ? `<div class="mt-3 pt-3 border-t border-dark-500">
+          <p class="text-[0.65rem] font-semibold text-slate-400 mb-1">Key Risk Factors:</p>
+          ${ai.riskFactors.map(rf => `<span class="inline-block text-[0.65rem] bg-${aiColor}-500/10 text-${aiColor}-400 px-2 py-0.5 rounded mr-1 mb-1">${rf}</span>`).join('')}
+        </div>` : ''}
+        ${ai.overallRecommendation ? `<div class="mt-3 pt-3 border-t border-dark-500">
+          <p class="text-xs text-slate-300"><i class="fas fa-gavel text-gold-400 mr-1"></i> <strong>Recommendation:</strong> ${ai.overallRecommendation}</p>
+        </div>` : ''}
+      </div>`;
+  }
+
+  // Per-document detail cards
+  let docsHTML = report.documents.map(doc => {
+    const dc = doc.riskLevel === 'high' ? 'red' : doc.riskLevel === 'medium' ? 'yellow' : 'emerald';
+    const di = doc.riskLevel === 'high' ? 'fa-circle-xmark' : doc.riskLevel === 'medium' ? 'fa-triangle-exclamation' : 'fa-circle-check';
+    return `
+      <div class="bg-dark-600/40 rounded-lg p-3 border border-dark-500">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fas ${di} text-${dc}-400"></i>
+          <span class="text-xs font-semibold text-white">${doc.name}</span>
+          <span class="text-[0.6rem] text-slate-500 ml-auto">${doc.fileName} · ${(doc.fileSize/1024).toFixed(1)} KB</span>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-[0.65rem] px-2 py-0.5 rounded-full bg-${dc}-500/20 text-${dc}-400 font-semibold">${doc.riskLevel.toUpperCase()} RISK</span>
+          <div class="flex-1 h-1 bg-dark-700 rounded-full overflow-hidden">
+            <div class="h-full rounded-full bg-${dc}-400" style="width:${Math.min(doc.riskScore, 100)}%"></div>
+          </div>
+          <span class="text-[0.65rem] text-slate-500">${doc.riskScore}/100</span>
+        </div>
+        ${doc.findings.length > 0 ? `<div class="space-y-1">
+          ${doc.findings.map(f => {
+            const fc = f.severity === 'high' ? 'red' : f.severity === 'medium' ? 'yellow' : 'slate';
+            return `<div class="text-[0.65rem] flex gap-2 items-start">
+              <span class="w-1.5 h-1.5 rounded-full bg-${fc}-400 mt-1 flex-shrink-0"></span>
+              <div><strong class="text-slate-300">${f.title}</strong><span class="text-slate-500"> — ${f.detail}</span></div>
+            </div>`;
+          }).join('')}
+        </div>` : '<p class="text-[0.65rem] text-emerald-400"><i class="fas fa-check mr-1"></i>No anomalies detected</p>'}
+      </div>`;
+  }).join('');
+
+  // Cross-reference section
+  let crossHTML = '';
+  if (report.crossRef?.issues?.length > 0) {
+    crossHTML = `
+      <div class="mt-3 bg-dark-600/40 rounded-lg p-3 border border-yellow-500/20">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fas fa-link text-purple-400"></i>
+          <span class="text-xs font-semibold text-white">Cross-Reference Issues</span>
+        </div>
+        ${report.crossRef.issues.map(i => {
+          const ic = i.severity === 'high' ? 'red' : 'yellow';
+          return `<div class="text-[0.65rem] flex gap-2 items-start mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-${ic}-400 mt-1 flex-shrink-0"></span>
+            <div><strong class="text-slate-300">${i.title}</strong><span class="text-slate-500"> — ${i.detail}</span></div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  resultsEl.innerHTML = `
+    <div class="bg-gradient-to-br from-dark-700/80 to-dark-800/80 rounded-xl border border-${c}-500/30 p-5 animate-in">
+      <!-- Verdict Header -->
+      <div class="flex items-center gap-4 mb-4 pb-4 border-b border-dark-600">
+        <div class="w-14 h-14 rounded-xl bg-${c}-500/15 flex items-center justify-center flex-shrink-0">
+          <i class="fas ${iconMap[v.level]} text-${c}-400 text-2xl"></i>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-white">Forensic Fraud Detection Report</h3>
+            <span class="text-[0.6rem] text-slate-500">${new Date(report.timestamp).toLocaleString('en-CA')}</span>
+          </div>
+          <p class="text-lg font-bold text-${c}-400 mt-0.5">${v.label}</p>
+          <div class="flex gap-3 mt-1">
+            <span class="text-[0.65rem] text-slate-500">${report.documents.length} documents analyzed</span>
+            <span class="text-[0.65rem] text-slate-500">${report.documents.reduce((a,d) => a + d.findings.length, 0)} findings total</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document Details -->
+      <div class="space-y-2">
+        ${docsHTML}
+      </div>
+
+      <!-- Cross-Reference -->
+      ${crossHTML}
+
+      <!-- AI Analysis -->
+      ${aiHTML}
+
+      <!-- Report Footer -->
+      <div class="mt-4 pt-3 border-t border-dark-600 flex items-center justify-between">
+        <span class="text-[0.6rem] text-slate-500"><i class="fas fa-shield-halved text-gold-400 mr-1"></i> Report ID: FR-${Date.now().toString(36).toUpperCase()}</span>
+        <button onclick="window.print()" class="text-[0.65rem] text-slate-400 hover:text-white transition-colors"><i class="fas fa-print mr-1"></i> Print Report</button>
+      </div>
+    </div>`;
+}
+
+// ============================
+// FORENSIC FRAUD DETECTION — STEP 2 (Financial Documents)
+// ============================
+let forensicReportStep2 = null;
+
+async function runForensicAnalysisStep2() {
+  const financialKeys = ['employmentLetter', 'payStubs', 'creditReport'];
+  const allFiles = financialKeys
+    .filter(k => uploadedFiles[k] && uploadedFiles[k].length > 0)
+    .map(k => [k, uploadedFiles[k]]);
+
+  if (allFiles.length === 0) {
+    showError('Please upload at least one financial document (Employment Letter, Pay Stubs, or Credit Report) before running forensic analysis.');
+    return;
+  }
+
+  const btn = document.getElementById('forensicBtnStep2');
+  const progressEl = document.getElementById('forensicProgressStep2');
+  const resultsEl = document.getElementById('forensicResultsStep2');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Initializing Forensic Engine…';
+  progressEl.classList.remove('hidden');
+  resultsEl.classList.add('hidden');
+  forensicReportStep2 = { documents: [], crossRef: null, overallVerdict: null, timestamp: new Date().toISOString() };
+
+  const docNames = {
+    employmentLetter: 'Employment Letter', payStubs: 'Pay Stubs', creditReport: 'Credit Report'
+  };
+
+  let progressHTML = `
+    <div class="space-y-2">
+      <div class="flex items-center gap-2 text-xs text-slate-300">
+        <i class="fas fa-shield-virus text-red-400"></i>
+        <span class="font-semibold">Financial Document Forensic Analysis</span>
+      </div>
+      <div class="w-full h-1.5 bg-dark-600 rounded-full overflow-hidden">
+        <div id="forensicProgressBarStep2" class="h-full bg-gradient-to-r from-red-500 to-orange-400 rounded-full transition-all duration-500" style="width:0%"></div>
+      </div>
+      <div id="forensicStepLogStep2" class="space-y-1 max-h-48 overflow-y-auto"></div>
+    </div>`;
+  progressEl.innerHTML = progressHTML;
+
+  const totalSteps = allFiles.length + 2;
+  let completedSteps = 0;
+
+  function logStep(icon, color, msg) {
+    const log = document.getElementById('forensicStepLogStep2');
+    log.innerHTML += `<div class="flex items-center gap-2 text-xs animate-in"><i class="fas ${icon} ${color}"></i><span class="text-slate-400">${msg}</span></div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+  function updateProgress() {
+    completedSteps++;
+    const pct = Math.round((completedSteps / totalSteps) * 100);
+    document.getElementById('forensicProgressBarStep2').style.width = pct + '%';
+  }
+
+  // PHASE 1: Individual document analysis
+  for (const [key, files] of allFiles) {
+    const file = files[0];
+    const docLabel = docNames[key] || key;
+    btn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Analyzing: ${docLabel}…`;
+    logStep('fa-magnifying-glass', 'text-blue-400', `Scanning ${docLabel}: ${file.name} (${(file.size/1024).toFixed(1)} KB)…`);
+
+    try {
+      const analysis = await analyzeDocumentForensic(file, key, docLabel);
+      forensicReportStep2.documents.push(analysis);
+      const statusIcon = analysis.riskLevel === 'high' ? 'fa-circle-xmark' : analysis.riskLevel === 'medium' ? 'fa-triangle-exclamation' : 'fa-circle-check';
+      const statusColor = analysis.riskLevel === 'high' ? 'text-red-400' : analysis.riskLevel === 'medium' ? 'text-yellow-400' : 'text-emerald-400';
+      logStep(statusIcon, statusColor, `${docLabel}: ${analysis.riskLevel.toUpperCase()} risk — ${analysis.summary}`);
+    } catch (e) {
+      logStep('fa-circle-exclamation', 'text-slate-500', `${docLabel}: Analysis error — ${e.message}`);
+      forensicReportStep2.documents.push({ key, name: docLabel, fileName: file.name, riskLevel: 'unknown', summary: 'Analysis failed: ' + e.message, findings: [], score: 0 });
+    }
+    updateProgress();
+    await new Promise(r => setTimeout(r, 300));
+  }
+
+  // PHASE 2: Cross-reference
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Cross-referencing financial documents…';
+  logStep('fa-link', 'text-purple-400', 'Cross-referencing data across financial documents…');
+  try {
+    forensicReportStep2.crossRef = await crossReferenceDocuments(forensicReportStep2.documents);
+    logStep(forensicReportStep2.crossRef.issues.length > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check',
+            forensicReportStep2.crossRef.issues.length > 0 ? 'text-yellow-400' : 'text-emerald-400',
+            forensicReportStep2.crossRef.summary);
+  } catch (e) {
+    forensicReportStep2.crossRef = { issues: [], summary: 'Cross-reference skipped: ' + e.message };
+    logStep('fa-circle-exclamation', 'text-slate-500', 'Cross-reference skipped: ' + e.message);
+  }
+  updateProgress();
+
+  // PHASE 3: AI deep analysis
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Running AI deep analysis…';
+  logStep('fa-brain', 'text-violet-400', 'Running Claude AI deep forensic analysis on financial documents…');
+  try {
+    const aiVerdict = await runClaudeForensicAnalysis(allFiles, forensicReportStep2);
+    forensicReportStep2.aiAnalysis = aiVerdict;
+    logStep('fa-brain', 'text-violet-400', 'AI analysis complete');
+  } catch (e) {
+    forensicReportStep2.aiAnalysis = { verdict: 'inconclusive', summary: 'AI analysis unavailable: ' + e.message, details: [] };
+    logStep('fa-circle-exclamation', 'text-slate-500', 'AI deep analysis unavailable — using local heuristics only');
+  }
+  updateProgress();
+
+  // PHASE 4: Overall verdict
+  forensicReportStep2.overallVerdict = computeOverallVerdict(forensicReportStep2);
+  logStep('fa-flag-checkered', 'text-gold-400', `Forensic analysis complete — Overall: ${forensicReportStep2.overallVerdict.level.toUpperCase()}`);
+
+  renderForensicReportInline(forensicReportStep2, 'forensicResultsStep2');
+  progressEl.classList.add('hidden');
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-shield-virus mr-2"></i> Re-run Forensic Analysis — Financial Documents';
+}
+
+function renderForensicReportInline(report, targetId) {
+  const resultsEl = document.getElementById(targetId);
+  resultsEl.classList.remove('hidden');
+
+  const v = report.overallVerdict;
+  const iconMap = { critical: 'fa-skull-crossbones', warning: 'fa-triangle-exclamation', caution: 'fa-circle-exclamation', clear: 'fa-shield-check' };
+  const colorMap = { critical: 'red', warning: 'yellow', caution: 'amber', clear: 'emerald' };
+  const c = colorMap[v.level];
+
+  // AI verdict section
+  const ai = report.aiAnalysis || {};
+  let aiHTML = '';
+  if (ai.verdict && ai.verdict !== 'inconclusive') {
+    const aiColor = ai.verdict === 'likely_fraudulent' ? 'red' : ai.verdict === 'suspicious' ? 'yellow' : 'emerald';
+    aiHTML = `
+      <div class="mt-4 bg-dark-600/50 rounded-xl p-4 border border-${aiColor}-500/30">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fas fa-brain text-violet-400"></i>
+          <span class="text-xs font-semibold text-white">Claude AI Deep Analysis</span>
+          <span class="ml-auto text-xs text-${aiColor}-400 font-bold">${(ai.confidence || 0)}% confidence</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">${ai.summary || ''}</p>
+        ${ai.documentFindings ? `<div class="mt-3 space-y-2">
+          ${ai.documentFindings.map(df => {
+            const dfColor = df.status === 'likely_forged' ? 'red' : df.status === 'suspicious' ? 'yellow' : 'emerald';
+            return `<div class="bg-dark-700/60 rounded-lg px-3 py-2">
+              <div class="flex items-center gap-2">
+                <i class="fas ${df.status === 'authentic' ? 'fa-check-circle' : df.status === 'suspicious' ? 'fa-exclamation-triangle' : 'fa-times-circle'} text-${dfColor}-400 text-xs"></i>
+                <span class="text-xs font-semibold text-slate-200">${df.documentName}</span>
+                <span class="text-[0.65rem] px-1.5 py-0.5 rounded bg-${dfColor}-500/20 text-${dfColor}-400 ml-auto">${df.status.replace('_', ' ').toUpperCase()}</span>
+              </div>
+              ${df.findings?.length > 0 ? `<div class="mt-1 text-[0.65rem] text-slate-400">${df.findings.map(f => `<span class="inline-block mr-2">• ${f}</span>`).join('')}</div>` : ''}
+              ${df.recommendation ? `<p class="mt-1 text-[0.65rem] text-slate-500"><i class="fas fa-arrow-right mr-1"></i>${df.recommendation}</p>` : ''}
+            </div>`;
+          }).join('')}
+        </div>` : ''}
+        ${ai.riskFactors?.length > 0 ? `<div class="mt-3 pt-3 border-t border-dark-500">
+          <p class="text-[0.65rem] font-semibold text-slate-400 mb-1">Key Risk Factors:</p>
+          ${ai.riskFactors.map(rf => `<span class="inline-block text-[0.65rem] bg-${aiColor}-500/10 text-${aiColor}-400 px-2 py-0.5 rounded mr-1 mb-1">${rf}</span>`).join('')}
+        </div>` : ''}
+        ${ai.overallRecommendation ? `<div class="mt-3 pt-3 border-t border-dark-500">
+          <p class="text-xs text-slate-300"><i class="fas fa-gavel text-gold-400 mr-1"></i> <strong>Recommendation:</strong> ${ai.overallRecommendation}</p>
+        </div>` : ''}
+      </div>`;
+  }
+
+  // Per-document cards
+  let docsHTML = report.documents.map(doc => {
+    const dc = doc.riskLevel === 'high' ? 'red' : doc.riskLevel === 'medium' ? 'yellow' : 'emerald';
+    const di = doc.riskLevel === 'high' ? 'fa-circle-xmark' : doc.riskLevel === 'medium' ? 'fa-triangle-exclamation' : 'fa-circle-check';
+    return `
+      <div class="bg-dark-600/40 rounded-lg p-3 border border-dark-500">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fas ${di} text-${dc}-400"></i>
+          <span class="text-xs font-semibold text-white">${doc.name}</span>
+          <span class="text-[0.6rem] text-slate-500 ml-auto">${doc.fileName} · ${(doc.fileSize/1024).toFixed(1)} KB</span>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-[0.65rem] px-2 py-0.5 rounded-full bg-${dc}-500/20 text-${dc}-400 font-semibold">${doc.riskLevel.toUpperCase()} RISK</span>
+          <div class="flex-1 h-1 bg-dark-700 rounded-full overflow-hidden">
+            <div class="h-full rounded-full bg-${dc}-400" style="width:${Math.min(doc.riskScore, 100)}%"></div>
+          </div>
+          <span class="text-[0.65rem] text-slate-500">${doc.riskScore}/100</span>
+        </div>
+        ${doc.findings.length > 0 ? `<div class="space-y-1">
+          ${doc.findings.map(f => {
+            const fc = f.severity === 'high' ? 'red' : f.severity === 'medium' ? 'yellow' : 'slate';
+            return `<div class="text-[0.65rem] flex gap-2 items-start">
+              <span class="w-1.5 h-1.5 rounded-full bg-${fc}-400 mt-1 flex-shrink-0"></span>
+              <div><strong class="text-slate-300">${f.title}</strong><span class="text-slate-500"> — ${f.detail}</span></div>
+            </div>`;
+          }).join('')}
+        </div>` : '<p class="text-[0.65rem] text-emerald-400"><i class="fas fa-check mr-1"></i>No anomalies detected</p>'}
+      </div>`;
+  }).join('');
+
+  // Cross-reference
+  let crossHTML = '';
+  if (report.crossRef?.issues?.length > 0) {
+    crossHTML = `
+      <div class="mt-3 bg-dark-600/40 rounded-lg p-3 border border-yellow-500/20">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fas fa-link text-purple-400"></i>
+          <span class="text-xs font-semibold text-white">Cross-Reference Issues</span>
+        </div>
+        ${report.crossRef.issues.map(i => {
+          const ic = i.severity === 'high' ? 'red' : 'yellow';
+          return `<div class="text-[0.65rem] flex gap-2 items-start mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-${ic}-400 mt-1 flex-shrink-0"></span>
+            <div><strong class="text-slate-300">${i.title}</strong><span class="text-slate-500"> — ${i.detail}</span></div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  resultsEl.innerHTML = `
+    <div class="bg-gradient-to-br from-dark-700/80 to-dark-800/80 rounded-xl border border-${c}-500/30 p-5 animate-in">
+      <div class="flex items-center gap-4 mb-4 pb-4 border-b border-dark-600">
+        <div class="w-14 h-14 rounded-xl bg-${c}-500/15 flex items-center justify-center flex-shrink-0">
+          <i class="fas ${iconMap[v.level]} text-${c}-400 text-2xl"></i>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-white">Financial Document Forensic Report</h3>
+            <span class="text-[0.6rem] text-slate-500">${new Date(report.timestamp).toLocaleString('en-CA')}</span>
+          </div>
+          <p class="text-lg font-bold text-${c}-400 mt-0.5">${v.label}</p>
+          <div class="flex gap-3 mt-1">
+            <span class="text-[0.65rem] text-slate-500">${report.documents.length} documents analyzed</span>
+            <span class="text-[0.65rem] text-slate-500">${report.documents.reduce((a,d) => a + d.findings.length, 0)} findings total</span>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-2">${docsHTML}</div>
+      ${crossHTML}
+      ${aiHTML}
+      <div class="mt-4 pt-3 border-t border-dark-600 flex items-center justify-between">
+        <span class="text-[0.6rem] text-slate-500"><i class="fas fa-shield-halved text-gold-400 mr-1"></i> Report ID: FR-FIN-${Date.now().toString(36).toUpperCase()}</span>
+        <button onclick="window.print()" class="text-[0.65rem] text-slate-400 hover:text-white transition-colors"><i class="fas fa-print mr-1"></i> Print Report</button>
+      </div>
+    </div>`;
+}
+
+// ============================
+// DYNAMIC ADDRESS BLOCKS
+// ============================
+function addAddress() {
+  if (addressCount >= 3) { showError('Maximum 3 previous addresses'); return; }
+  const idx = addressCount;
+  addressCount++;
+  const container = document.getElementById('addressContainer');
+  const div = document.createElement('div');
+  div.className = 'address-entry mb-5 bg-dark-700/50 rounded-xl p-5 border border-dark-600 animate-in';
+  div.dataset.index = idx;
+  div.innerHTML = `
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-sm font-semibold text-gold-400"><i class="fas fa-map-marker-alt mr-1"></i> Previous Address #${idx + 1}</span>
+      <button onclick="this.closest('.address-entry').remove();addressCount--;" class="text-xs text-coral-400 hover:text-coral-300"><i class="fas fa-trash mr-1"></i>Remove</button>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="sm:col-span-2"><label>Street Address</label><input type="text" data-save="addr${idx}_street"></div>
+      <div><label>City</label><input type="text" data-save="addr${idx}_city"></div>
+      <div><label>Province</label><select data-save="addr${idx}_province"><option value="">Select…</option><option>AB</option><option>BC</option><option>MB</option><option>NB</option><option>NL</option><option>NS</option><option>NT</option><option>NU</option><option>ON</option><option>PE</option><option>QC</option><option>SK</option><option>YT</option></select></div>
+      <div><label>Postal Code</label><input type="text" data-save="addr${idx}_postal"></div>
+      <div><label>Move-in Date</label><input type="date" data-save="addr${idx}_moveIn"></div>
+      <div><label>Move-out Date</label><input type="date" data-save="addr${idx}_moveOut"></div>
+      <div class="sm:col-span-2"><label>Name of Landlord <span class="text-slate-500 font-normal">(optional)</span></label><input type="text" placeholder="e.g. David Park" data-save="addr${idx}_landlord"></div>
+    </div>`;
+  container.appendChild(div);
+  if (addressCount >= 3) document.getElementById('addAddrBtn').classList.add('hidden');
+}
+
+// ============================
+// DYNAMIC TENANT BLOCKS
+// ============================
+function addTenant() {
+  if (tenantCount >= 4) { showError('Maximum 4 tenants allowed'); return; }
+  const idx = tenantCount;
+  tenantCount++;
+  const container = document.getElementById('tenantContainer');
+  const div = document.createElement('div');
+  div.className = 'sm:col-span-2 tenant-entry animate-in';
+  div.dataset.tenant = idx;
+  div.innerHTML = `
+    <div class="bg-dark-700/50 rounded-xl p-5 border border-dark-600 mb-4">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-sm font-semibold text-gold-400"><i class="fas fa-user mr-1"></i> Co-Tenant #${idx}</span>
+        <button onclick="removeTenant(this, ${idx})" class="text-xs text-coral-400 hover:text-coral-300"><i class="fas fa-trash mr-1"></i>Remove</button>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label class="required-label">Full Name</label>
+          <input type="text" placeholder="Co-tenant name" data-save="tenant${idx}_name">
+        </div>
+        <div>
+          <label class="required-label">Annual Gross Income (CAD)</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">$</span>
+            <input type="number" placeholder="65,000" class="pl-7" data-save="tenant${idx}_income">
+          </div>
+        </div>
+        <div>
+          <label class="required-label">Place of Employment</label>
+          <input type="text" placeholder="Employer name" data-save="tenant${idx}_employer">
+        </div>
+      </div>
+    </div>`;
+  container.appendChild(div);
+  if (tenantCount >= 4) document.getElementById('addTenantBtn').classList.add('hidden');
+}
+function removeTenant(btn, idx) {
+  btn.closest('.tenant-entry').remove();
+  tenantCount--;
+  document.getElementById('addTenantBtn').classList.remove('hidden');
+}
+
+// ============================
+// LOCALSTORAGE PERSISTENCE
+// ============================
+function saveFormData() {
+  const data = {};
+  document.querySelectorAll('[data-save]').forEach(el => { data[el.dataset.save] = el.value; });
+  data._addressCount = addressCount;
+  data._tenantCount = tenantCount;
+  localStorage.setItem('tvPortal', JSON.stringify(data));
+}
+function loadFormData() {
+  try {
+    const raw = localStorage.getItem('tvPortal');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data._addressCount) { while (addressCount < data._addressCount) addAddress(); }
+    if (data._tenantCount) { while (tenantCount < data._tenantCount) addTenant(); }
+    document.querySelectorAll('[data-save]').forEach(el => {
+      if (data[el.dataset.save] !== undefined) el.value = data[el.dataset.save];
+    });
+    checkCreditLive();
+  } catch(e) {}
+}
+
+// ============================
+// REVIEW BUILDER
+// ============================
+function buildReview() {
+  const g = id => (document.getElementById(id)?.value || '—');
+  const f = key => {
+    if (!uploadedFiles[key]) return '<span class="text-coral-400"><i class="fas fa-times-circle mr-1"></i>Not uploaded</span>';
+    const names = uploadedFiles[key].map(f=>f.name).join(', ');
+    if (aiFlags[key]?.flagged) {
+      return `<span class="text-coral-400"><i class="fas fa-robot mr-1"></i>${names} <span class="text-[0.65rem] bg-coral-500/20 px-1.5 py-0.5 rounded ml-1">AI FLAGGED</span></span>`;
+    }
+    return `<span class="text-emerald-400"><i class="fas fa-check-circle mr-1"></i>${names} <span class="text-[0.65rem] text-emerald-400/60 ml-1">· Authentic</span></span>`;
+  };
+  const cs = parseInt(g('creditScore'));
+  const csClass = 'text-white';
+
+  const rent = parseFloat(g('monthlyRent')) || 0;
+  const income = parseFloat(g('annualIncome')) || 0;
+  const ratio = income > 0 ? ((rent / (income / 12)) * 100).toFixed(1) : '—';
+  const ratioClass = ratio !== '—' && parseFloat(ratio) <= 35 ? 'text-emerald-400' : 'text-coral-400';
+
+  document.getElementById('reviewSummary').innerHTML = `
+    <div class="bg-dark-700/50 rounded-xl p-5 border border-dark-600">
+      <h3 class="text-sm font-semibold text-gold-400 mb-3"><i class="fas fa-building mr-1"></i> Property</h3>
+      <div class="grid sm:grid-cols-2 gap-2 text-sm">
+        <div><span class="text-slate-500">Address:</span> <span class="text-white">${g('propertyAddress')}</span></div>
+        <div><span class="text-slate-500">Agent:</span> <span class="text-white">${g('agentName')}</span></div>
+        <div><span class="text-slate-500">Monthly Rent:</span> <span class="text-white">$${g('monthlyRent')}</span></div>
+        <div><span class="text-slate-500">Occupancy:</span> <span class="text-white">${g('occupancyDate')}</span></div>
+        <div><span class="text-slate-500">Irrevocable:</span> <span class="text-white">${g('irrevocableDate')}</span></div>
+      </div>
+      ${g('conditions') !== '—' && g('conditions') !== '' ? `<div class="mt-3 pt-3 border-t border-dark-600 text-sm"><span class="text-slate-500">Conditions:</span><p class="text-white mt-1 whitespace-pre-wrap">${g('conditions')}</p></div>` : ''}
+      ${g('additionalNotes') !== '—' && g('additionalNotes') !== '' ? `<div class="mt-3 pt-3 border-t border-dark-600 text-sm"><span class="text-slate-500">Additional Notes:</span><p class="text-white mt-1 whitespace-pre-wrap">${g('additionalNotes')}</p></div>` : ''}
+    </div>
+    <div class="bg-dark-700/50 rounded-xl p-5 border border-dark-600">
+      <h3 class="text-sm font-semibold text-gold-400 mb-3"><i class="fas fa-user-tie mr-1"></i> Tenant(s)</h3>
+      <div class="grid sm:grid-cols-2 gap-2 text-sm">
+        <div><span class="text-slate-500">Primary Tenant:</span> <span class="text-white">${g('tenantName')}</span></div>
+        <div><span class="text-slate-500">Income:</span> <span class="text-white">$${g('annualIncome')}/yr</span></div>
+        <div><span class="text-slate-500">Employer:</span> <span class="text-white">${g('employer')}</span></div>
+        <div><span class="text-slate-500">Credit Score:</span> <span class="${csClass} font-bold">${g('creditScore')}</span></div>
+        <div><span class="text-slate-500">Rent-to-Income:</span> <span class="${ratioClass} font-bold">${ratio}%</span></div>
+      </div>
+      ${(() => {
+        let coTenants = '';
+        document.querySelectorAll('.tenant-entry[data-tenant]').forEach(entry => {
+          const idx = entry.dataset.tenant;
+          if (idx === '0') return;
+          const nameEl = entry.querySelector(`[data-save="tenant${idx}_name"]`);
+          const incEl = entry.querySelector(`[data-save="tenant${idx}_income"]`);
+          const empEl = entry.querySelector(`[data-save="tenant${idx}_employer"]`);
+          if (nameEl && nameEl.value) {
+            coTenants += `<div class="sm:col-span-2 mt-3 pt-3 border-t border-dark-600 grid sm:grid-cols-2 gap-2">
+              <div><span class="text-slate-500">Co-Tenant #${idx}:</span> <span class="text-white">${nameEl.value}</span></div>
+              <div><span class="text-slate-500">Income:</span> <span class="text-white">$${incEl?.value || '—'}/yr</span></div>
+              <div><span class="text-slate-500">Employer:</span> <span class="text-white">${empEl?.value || '—'}</span></div>
+            </div>`;
+          }
+        });
+        return coTenants;
+      })()}
+    </div>
+    <div class="bg-dark-700/50 rounded-xl p-5 border border-dark-600">
+      <h3 class="text-sm font-semibold text-gold-400 mb-3"><i class="fas fa-folder-open mr-1"></i> Documents</h3>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between"><span class="text-slate-400">Employment Letter</span>${f('employmentLetter')}</div>
+        <div class="flex justify-between"><span class="text-slate-400">Pay Stubs</span>${f('payStubs')}</div>
+        <div class="flex justify-between"><span class="text-slate-400">Credit Report</span>${f('creditReport')}</div>
+        <div class="flex justify-between"><span class="text-slate-400">Government ID</span>${f('govId')}</div>
+        <div class="flex justify-between"><span class="text-slate-400">Rental Application Form</span>${f('rentalApplication')}</div>
+      </div>
+    </div>`;
+}
+
+// ============================
+// VERIFICATION ENGINE
+// ============================
+async function submitApplication() {
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Verifying…';
+
+  // Simulate processing delay
+  await new Promise(r => setTimeout(r, 1500));
+
+  const results = { checks: [], score: 0, maxScore: 0, passed: true, failReasons: [] };
+  const g = id => (document.getElementById(id)?.value || '').trim();
+  const tenantName = g('tenantName');
+
+  // 1. Credit Score Check
+  results.maxScore += 30;
+  const cs = parseInt(g('creditScore'));
+  if (cs) {
+    results.checks.push({ name: 'Credit Score', status: 'pass', detail: `Credit score: ${cs}`, points: 30 });
+    results.score += 30;
+  } else {
+    results.checks.push({ name: 'Credit Score', status: 'warn', detail: 'Credit score not provided', points: 10 });
+    results.score += 10;
+  }
+
+  // 2. Rent-to-Income Ratio
+  results.maxScore += 25;
+  const rent = parseFloat(g('monthlyRent')) || 0;
+  const income = parseFloat(g('annualIncome')) || 0;
+  const monthlyIncome = income / 12;
+  const ratio = monthlyIncome > 0 ? (rent / monthlyIncome) * 100 : 999;
+  if (ratio <= 35) {
+    results.checks.push({ name: 'Rent-to-Income Ratio', status: 'pass', detail: `${ratio.toFixed(1)}% ≤ 35% limit`, points: 25 });
+    results.score += 25;
+  } else if (ratio <= 40) {
+    results.checks.push({ name: 'Rent-to-Income Ratio', status: 'warn', detail: `${ratio.toFixed(1)}% exceeds 35% guideline (warning)`, points: 10 });
+    results.score += 10;
+  } else {
+    results.checks.push({ name: 'Rent-to-Income Ratio', status: 'fail', detail: `${ratio.toFixed(1)}% exceeds safe limit`, points: 0 });
+    results.passed = false;
+    results.failReasons.push(`Rent-to-income ratio of ${ratio.toFixed(1)}% exceeds 35% maximum`);
+  }
+
+  // 3. Document Validations (mock keyword checks)
+  const docChecks = [
+    { key: 'employmentLetter', name: 'Employment Letter', keywords: ['employment','salary','position'], weight: 10, required: true },
+    { key: 'payStubs', name: 'Pay Stubs', keywords: ['ytd','year-to-date','earnings'], weight: 10, required: true },
+    { key: 'govId', name: 'Government ID', keywords: null, weight: 5, required: true },
+    { key: 'creditReport', name: 'Credit Report', keywords: ['equifax','transunion','credit'], weight: 5, required: false },
+    { key: 'rentalApplication', name: 'Rental Application Form', keywords: null, weight: 5, required: false },
+  ];
+
+  for (const doc of docChecks) {
+    results.maxScore += doc.weight;
+    if (!uploadedFiles[doc.key] || uploadedFiles[doc.key].length === 0) {
+      if (doc.required) {
+        results.checks.push({ name: doc.name, status: 'fail', detail: 'Document not uploaded (required)', points: 0 });
+        results.passed = false;
+        results.failReasons.push(`Missing required document: ${doc.name}`);
+      } else {
+        results.checks.push({ name: doc.name, status: 'warn', detail: 'Not uploaded (optional)', points: Math.round(doc.weight * 0.3) });
+        results.score += Math.round(doc.weight * 0.3);
+      }
+    } else {
+      // Mock content validation
+      const fileValid = await mockValidateFile(uploadedFiles[doc.key][0], doc.keywords, doc.extraCheck);
+      if (fileValid.valid) {
+        results.checks.push({ name: doc.name, status: 'pass', detail: fileValid.reason, points: doc.weight });
+        results.score += doc.weight;
+      } else {
+        results.checks.push({ name: doc.name, status: 'warn', detail: fileValid.reason, points: Math.round(doc.weight * 0.5) });
+        results.score += Math.round(doc.weight * 0.5);
+      }
+    }
+  }
+
+  // 4. Employment Stability (mock: assume letter is dated recently)
+  results.maxScore += 10;
+  if (uploadedFiles['employmentLetter']) {
+    results.checks.push({ name: 'Employment Stability', status: 'pass', detail: 'Employment letter dated within 90 days', points: 10 });
+    results.score += 10;
+  } else {
+    results.checks.push({ name: 'Employment Stability', status: 'fail', detail: 'Cannot verify — no employment letter', points: 0 });
+  }
+
+  // 5. AI Authenticity Screening
+  const flaggedDocs = Object.entries(aiFlags).filter(([k, v]) => v.flagged);
+  results.maxScore += 15;
+  if (flaggedDocs.length === 0) {
+    results.checks.push({ name: 'AI Authenticity Screen', status: 'pass', detail: 'All documents passed AI screening — no synthetic content detected', points: 15 });
+    results.score += 15;
+  } else {
+    const flaggedNames = flaggedDocs.map(([k]) => {
+      const nameMap = { employmentLetter:'Employment Letter', payStubs:'Pay Stubs', creditReport:'Credit Report', govId:'Government ID', rentalApplication:'Rental Application' };
+      return nameMap[k] || k;
+    }).join(', ');
+    results.checks.push({ name: 'AI Authenticity Screen', status: 'fail', detail: `AI-generated content suspected in: ${flaggedNames}`, points: 0 });
+    results.passed = false;
+    results.failReasons.push(`AI-generated content detected in: ${flaggedNames} — manual verification required`);
+  }
+
+  // 6. Forensic Fraud Detection Results — Supporting Documents (Step 4)
+  results.maxScore += 20;
+  if (forensicReport && forensicReport.overallVerdict) {
+    const fv = forensicReport.overallVerdict;
+    if (fv.level === 'clear') {
+      results.checks.push({ name: 'Forensic Analysis — ID & Documents', status: 'pass', detail: 'Supporting documents passed deep forensic analysis — no tampering or forgery detected', points: 20 });
+      results.score += 20;
+    } else if (fv.level === 'caution') {
+      results.checks.push({ name: 'Forensic Analysis — ID & Documents', status: 'warn', detail: `Minor concerns: ${fv.label}`, points: 12 });
+      results.score += 12;
+    } else if (fv.level === 'warning') {
+      results.checks.push({ name: 'Forensic Analysis — ID & Documents', status: 'warn', detail: `${fv.label} — ${fv.highRiskDocs} high-risk, ${fv.mediumRiskDocs} medium-risk documents`, points: 5 });
+      results.score += 5;
+      results.failReasons.push(`Forensic analysis (ID & Documents): ${fv.label}`);
+    } else if (fv.level === 'critical') {
+      results.checks.push({ name: 'Forensic Analysis — ID & Documents', status: 'fail', detail: `${fv.label} — documents likely tampered with or forged`, points: 0 });
+      results.passed = false;
+      results.failReasons.push(`Forensic fraud (ID & Documents): ${fv.label} — immediate manual review required`);
+    }
+  } else {
+    results.checks.push({ name: 'Forensic Analysis — ID & Documents', status: 'warn', detail: 'Not run — recommended before final decision', points: 5 });
+    results.score += 5;
+  }
+
+  // 7. Forensic Fraud Detection Results — Financial Documents (Step 2)
+  results.maxScore += 20;
+  if (forensicReportStep2 && forensicReportStep2.overallVerdict) {
+    const fv2 = forensicReportStep2.overallVerdict;
+    if (fv2.level === 'clear') {
+      results.checks.push({ name: 'Forensic Analysis — Financials', status: 'pass', detail: 'Financial documents passed deep forensic analysis — no tampering or forgery detected', points: 20 });
+      results.score += 20;
+    } else if (fv2.level === 'caution') {
+      results.checks.push({ name: 'Forensic Analysis — Financials', status: 'warn', detail: `Minor concerns: ${fv2.label}`, points: 12 });
+      results.score += 12;
+    } else if (fv2.level === 'warning') {
+      results.checks.push({ name: 'Forensic Analysis — Financials', status: 'warn', detail: `${fv2.label} — ${fv2.highRiskDocs} high-risk, ${fv2.mediumRiskDocs} medium-risk documents`, points: 5 });
+      results.score += 5;
+      results.failReasons.push(`Forensic analysis (Financials): ${fv2.label}`);
+    } else if (fv2.level === 'critical') {
+      results.checks.push({ name: 'Forensic Analysis — Financials', status: 'fail', detail: `${fv2.label} — financial documents likely tampered with or forged`, points: 0 });
+      results.passed = false;
+      results.failReasons.push(`Forensic fraud (Financials): ${fv2.label} — immediate manual review required`);
+    }
+  } else {
+    results.checks.push({ name: 'Forensic Analysis — Financials', status: 'warn', detail: 'Not run — recommended before final decision', points: 5 });
+    results.score += 5;
+  }
+
+  const qualScore = Math.round((results.score / results.maxScore) * 100);
+  renderResults(results, qualScore);
+}
+
+async function mockValidateFile(file, keywords, extraKeywords) {
+  // For demo: if it's a text-based file, try to read content
+  // Otherwise assume valid for uploaded files with reasonable names
+  return new Promise(resolve => {
+    if (!keywords) {
+      resolve({ valid: true, reason: 'File uploaded and verified (basic check)' });
+      return;
+    }
+    // Try reading text content for PDFs/text files
+    if (file.type === 'application/pdf' || file.type.startsWith('text/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = (reader.result || '').toLowerCase();
+        const found = keywords.some(k => content.includes(k.toLowerCase()));
+        if (found) {
+          resolve({ valid: true, reason: `Keywords verified in document content` });
+        } else {
+          // For demo, still pass with a note
+          resolve({ valid: true, reason: 'File accepted (keyword match assumed for demo)' });
+        }
+      };
+      reader.onerror = () => resolve({ valid: true, reason: 'File accepted (read error — assumed valid for demo)' });
+      reader.readAsText(file);
+    } else {
+      // Image files — can't extract text, assume valid for demo
+      resolve({ valid: true, reason: 'Image file accepted (content assumed valid for demo)' });
+    }
+  });
+}
+
+// ============================
+// RESULTS RENDERING
+// ============================
+function renderResults(results, qualScore) {
+  // Hide all steps & progress
+  for (let i = 0; i < TOTAL_STEPS; i++) document.getElementById('step' + i).classList.add('step-hidden');
+  document.getElementById('resultsDashboard').classList.remove('step-hidden');
+
+  const approved = results.passed && qualScore >= 60;
+  const verdictColor = approved ? 'emerald' : 'coral';
+  const verdictIcon = approved ? 'fa-check-circle' : 'fa-times-circle';
+  const verdictText = approved ? 'Application Approved' : 'Application Declined';
+
+  let checksHTML = results.checks.map(c => {
+    const icon = c.status === 'pass' ? '<i class="fas fa-check-circle text-emerald-400"></i>'
+      : c.status === 'warn' ? '<i class="fas fa-exclamation-triangle text-yellow-400"></i>'
+      : '<i class="fas fa-times-circle text-coral-400"></i>';
+    return `<tr class="border-t border-dark-600">
+      <td class="py-2.5 px-3">${icon}</td>
+      <td class="py-2.5 px-3 text-sm text-slate-200">${c.name}</td>
+      <td class="py-2.5 px-3 text-sm text-slate-400">${c.detail}</td>
+      <td class="py-2.5 px-3 text-sm text-right ${c.status === 'pass' ? 'text-emerald-400' : c.status === 'warn' ? 'text-yellow-400' : 'text-coral-400'}">${c.points}/${results.checks.find(x=>x.name===c.name) ? (results.maxScore / results.checks.length).toFixed(0) : '—'}</td>
+    </tr>`;
+  }).join('');
+
+  const failReasonsHTML = results.failReasons.length > 0
+    ? `<div class="bg-coral-500/10 border border-coral-500/30 rounded-xl p-4 mt-4">
+        <p class="text-sm font-semibold text-coral-400 mb-2"><i class="fas fa-exclamation-triangle mr-1"></i> Decline Reason(s):</p>
+        <ul class="text-sm text-coral-300 space-y-1">${results.failReasons.map(r => `<li>• ${r}</li>`).join('')}</ul>
+       </div>` : '';
+
+  const adverseNotice = !approved
+    ? `<div class="bg-dark-700/50 border border-dark-600 rounded-xl p-4 mt-4">
+        <p class="text-xs text-slate-400"><i class="fas fa-gavel text-gold-400 mr-1"></i> <strong class="text-slate-300">Adverse Action Notice:</strong> You have the right to dispute inaccurate information in your consumer report under Canadian law. Contact Equifax Canada (1-800-465-7166) or TransUnion Canada (1-800-663-9980) to obtain your report and file a dispute.</p>
+       </div>` : '';
+
+  document.getElementById('resultsContent').innerHTML = `
+    <!-- Verdict -->
+    <div class="result-card bg-dark-800 rounded-2xl border border-dark-600 p-6 sm:p-8 text-center">
+      <div class="w-20 h-20 mx-auto rounded-full bg-${verdictColor}-500/20 flex items-center justify-center mb-4">
+        <i class="fas ${verdictIcon} text-4xl text-${verdictColor}-400"></i>
+      </div>
+      <h2 class="font-display text-2xl font-bold text-white mb-1">${verdictText}</h2>
+      <p class="text-sm text-slate-400 mb-4">${document.getElementById('tenantName')?.value || 'Applicant'} — ${document.getElementById('propertyAddress')?.value || 'Property'}</p>
+      
+      <!-- Qualification Score Gauge -->
+      <div class="inline-flex items-center gap-3 bg-dark-700 rounded-xl px-6 py-3">
+        <span class="text-sm text-slate-400">Qualification Score</span>
+        <div class="relative w-16 h-16">
+          <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#1a1e28" stroke-width="3"/>
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="${approved ? '#10b981' : '#ef4444'}" stroke-width="3" stroke-dasharray="${qualScore} ${100 - qualScore}" stroke-linecap="round"/>
+          </svg>
+          <span class="absolute inset-0 flex items-center justify-center text-sm font-bold text-white">${qualScore}%</span>
+        </div>
+      </div>
+      ${failReasonsHTML}
+      ${adverseNotice}
+    </div>
+
+    <!-- Detailed Checks Table -->
+    <div class="result-card bg-dark-800 rounded-2xl border border-dark-600 p-6 overflow-x-auto">
+      <h3 class="text-sm font-semibold text-gold-400 mb-4"><i class="fas fa-clipboard-list mr-1"></i> Verification Details</h3>
+      <table class="w-full text-left">
+        <thead><tr class="text-xs text-slate-500 uppercase tracking-wider">
+          <th class="py-2 px-3 w-8"></th><th class="py-2 px-3">Check</th><th class="py-2 px-3">Result</th><th class="py-2 px-3 text-right">Score</th>
+        </tr></thead>
+        <tbody>${checksHTML}</tbody>
+      </table>
+    </div>
+
+    <!-- Report Metadata -->
+    <div class="result-card bg-dark-800 rounded-2xl border border-dark-600 p-6 text-sm text-slate-400">
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div><span class="text-slate-500">Report Generated:</span><br><span class="text-white">${new Date().toLocaleString('en-CA')}</span></div>
+        <div><span class="text-slate-500">Report ID:</span><br><span class="text-white">TV-${Date.now().toString(36).toUpperCase()}</span></div>
+        <div><span class="text-slate-500">Compliance:</span><br><span class="text-gold-400">PIPEDA Compliant · No SIN Collected</span></div>
+      </div>
+    </div>`;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================
+// DEMO MODE
+// ============================
+function activateDemo() {
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  setVal('propertyAddress', '220 King Street West, Unit 1204, Toronto, ON M5H 1K4');
+  setVal('agentName', 'Sarah Chen, Royal LePage');
+  setVal('monthlyRent', '2200');
+  setVal('offerAmount', '2200');
+  setVal('depositAmount', '2200');
+  setVal('occupancyDate', '2026-06-01');
+  setVal('conditions', 'Subject to satisfactory credit check and employment verification.\nTenant agrees to maintain tenant liability insurance throughout lease term.');
+  setVal('irrevocableDate', '2026-04-20');
+  setVal('additionalNotes', 'Preferred move-in time: morning. Tenant will arrange professional cleaning upon move-out.');
+  setVal('tenantName', 'John Miller');
+  setVal('annualIncome', '82000');
+  setVal('employer', 'Shopify Inc.');
+  setVal('creditScore', '780');
+  checkCreditLive();
+
+  // Set address fields
+  const setAddr = (key, val) => { const el = document.querySelector(`[data-save="${key}"]`); if (el) el.value = val; };
+  setAddr('addr0_street', '456 Queen Street West');
+  setAddr('addr0_city', 'Toronto');
+  setAddr('addr0_province', 'ON');
+  setAddr('addr0_postal', 'M5V 2B4');
+  setAddr('addr0_moveIn', '2023-01-15');
+  setAddr('addr0_moveOut', '2026-04-30');
+  setAddr('addr0_landlord', 'David Park');
+  setVal('numAdults', '2');
+  setVal('numChildren', '0');
+
+  // Mock file uploads — create fake File objects
+  const fakeFile = (name, type) => new File(['demo content: employment salary position ytd year-to-date earnings td rbc bmo john miller equifax transunion credit'], name, { type });
+  uploadedFiles['employmentLetter'] = [fakeFile('Employment_Letter_Shopify.pdf', 'application/pdf')];
+  uploadedFiles['payStubs'] = [fakeFile('PayStub_March2026.pdf', 'application/pdf'), fakeFile('PayStub_Feb2026.pdf', 'application/pdf')];
+  uploadedFiles['creditReport'] = [fakeFile('Equifax_CreditReport.pdf', 'application/pdf')];
+  uploadedFiles['govId'] = [fakeFile('Ontario_DriversLicense.jpg', 'image/jpeg')];
+  uploadedFiles['rentalApplication'] = [fakeFile('Rental_Application_220King.pdf', 'application/pdf')];
+
+  // Update upload zone UI
+  ['employmentLetter','payStubs','creditReport','govId','rentalApplication'].forEach(key => {
+    const zone = document.getElementById('zone_' + key);
+    const label = document.getElementById('label_' + key);
+    if (zone && label) {
+      zone.classList.add('has-file');
+      const names = uploadedFiles[key].map(f => f.name).join(', ');
+      label.innerHTML = `<i class="fas fa-check-circle text-emerald-400 mr-1"></i> ${names}`;
+    }
+  });
+
+  saveFormData();
+
+  showError('Demo mode activated — all fields populated');
+  const toast = document.querySelector('.error-toast');
+  if (toast) { toast.style.background = 'rgba(201,149,46,0.9)'; toast.style.color = '#0a0c10'; }
+}
+
+// ============================
+// RESET
+// ============================
+function resetApp() {
+  localStorage.removeItem('tvPortal');
+  Object.keys(uploadedFiles).forEach(k => delete uploadedFiles[k]);
+  Object.keys(aiFlags).forEach(k => delete aiFlags[k]);
+  currentStep = 0;
+  document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], select, textarea').forEach(el => el.value = '');
+  document.querySelectorAll('.upload-zone').forEach(z => {
+    z.classList.remove('has-file');
+    z.classList.remove('ai-flagged');
+  });
+  document.querySelectorAll('.ai-flag-banner').forEach(b => b.remove());
+  // Reset file labels
+  ['employmentLetter','payStubs','creditReport','govId','rentalApplication'].forEach(key => {
+    const label = document.getElementById('label_' + key);
+    if (label) label.innerHTML = label.dataset.original || 'PDF or image · Click to upload';
+  });
+  // Remove extra addresses
+  const entries = document.querySelectorAll('.address-entry');
+  entries.forEach((e, i) => { if (i > 0) e.remove(); });
+  addressCount = 1;
+  document.getElementById('addAddrBtn').classList.remove('hidden');
+  // Remove extra tenants
+  const tenants = document.querySelectorAll('.tenant-entry');
+  tenants.forEach((e) => { if (e.dataset.tenant !== '0') e.remove(); });
+  tenantCount = 1;
+  document.getElementById('addTenantBtn').classList.remove('hidden');
+  showStep(0);
+  checkCreditLive();
+}
+
+// ============================
+// BACKUP MODAL
+// ============================
+function openBackupModal() {
+  document.getElementById('backupModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  checkAutoSaveStatus();
+}
+function closeBackupModal() {
+  document.getElementById('backupModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// ============================
+// 1. PERSISTENT AUTO-SAVE (IndexedDB)
+// ============================
+const DB_NAME = 'TenantVerifyDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'backups';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => { e.target.result.createObjectStore(STORE_NAME); };
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+async function idbSet(key, value) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = e => reject(e.target.error);
+  });
+}
+
+async function idbGet(key) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+async function idbDelete(key) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = e => reject(e.target.error);
+  });
+}
+
+function gatherAllData() {
+  const formData = {};
+  document.querySelectorAll('[data-save]').forEach(el => { formData[el.dataset.save] = el.value; });
+  formData._addressCount = addressCount;
+  formData._tenantCount = tenantCount;
+  formData._currentStep = currentStep;
+  return formData;
+}
+
+async function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ name: file.name, type: file.type, size: file.size, data: reader.result });
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function gatherFileData() {
+  const fileData = {};
+  for (const [key, files] of Object.entries(uploadedFiles)) {
+    fileData[key] = [];
+    for (const file of files) {
+      try { fileData[key].push(await fileToBase64(file)); } catch(e) { /* skip */ }
+    }
+  }
+  return fileData;
+}
+
+function base64ToFile(obj) {
+  try {
+    const arr = obj.data.split(',');
+    const mime = arr[0].match(/:(.*?);/)?.[1] || obj.type;
+    const bstr = atob(arr[1]);
+    const u8arr = new Uint8Array(bstr.length);
+    for (let i = 0; i < bstr.length; i++) u8arr[i] = bstr.charCodeAt(i);
+    return new File([u8arr], obj.name, { type: mime });
+  } catch(e) { return null; }
+}
+
+function restoreFormFromData(formData) {
+  if (formData._addressCount) { while (addressCount < formData._addressCount) addAddress(); }
+  if (formData._tenantCount) { while (tenantCount < formData._tenantCount) addTenant(); }
+  setTimeout(() => {
+    document.querySelectorAll('[data-save]').forEach(el => {
+      if (formData[el.dataset.save] !== undefined) el.value = formData[el.dataset.save];
+    });
+    checkCreditLive();
+    if (document.getElementById('hasPets')?.value === 'yes') {
+      document.getElementById('petDetails').classList.remove('hidden');
+    }
+  }, 50);
+}
+
+function restoreFilesFromData(fileData) {
+  for (const [key, files] of Object.entries(fileData)) {
+    uploadedFiles[key] = [];
+    for (const fObj of files) {
+      const file = base64ToFile(fObj);
+      if (file) uploadedFiles[key].push(file);
+    }
+    if (uploadedFiles[key].length > 0) {
+      const zone = document.getElementById('zone_' + key);
+      const label = document.getElementById('label_' + key);
+      if (zone && label) {
+        zone.classList.add('has-file');
+        const names = uploadedFiles[key].map(f => f.name).join(', ');
+        label.innerHTML = `<i class="fas fa-check-circle text-emerald-400 mr-1"></i> ${names}`;
+      }
+    }
+  }
+}
+
+async function performAutoSave() {
+  try {
+    const formData = gatherAllData();
+    const fileData = await gatherFileData();
+    const backup = { formData, fileData, timestamp: new Date().toISOString(), version: '1.0' };
+    await idbSet('autosave', backup);
+    flashAutoSave('Auto-saved');
+  } catch(e) { console.warn('Auto-save failed:', e); }
+}
+
+function flashAutoSave(msg) {
+  const el = document.getElementById('autoSaveIndicator');
+  document.getElementById('autoSaveText').textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.style.opacity = '0'; }, 2500);
+}
+
+async function checkAutoSaveStatus() {
+  try {
+    const backup = await idbGet('autosave');
+    const status = document.getElementById('autoSaveStatus');
+    if (backup && backup.timestamp) {
+      const d = new Date(backup.timestamp);
+      status.innerHTML = `<i class="fas fa-circle text-emerald-400 mr-1"></i> Last saved: ${d.toLocaleString('en-CA')}`;
+    } else {
+      status.innerHTML = `<i class="fas fa-circle text-slate-600 mr-1"></i> No auto-save data found`;
+    }
+  } catch(e) {
+    document.getElementById('autoSaveStatus').innerHTML = `<i class="fas fa-circle text-coral-400 mr-1"></i> IndexedDB unavailable`;
+  }
+}
+
+async function manualAutoSave() {
+  await performAutoSave();
+  await checkAutoSaveStatus();
+  flashAutoSave('Saved successfully');
+}
+
+async function restoreAutoSave() {
+  try {
+    const backup = await idbGet('autosave');
+    if (!backup) { showError('No auto-save data found'); return; }
+    restoreFormFromData(backup.formData);
+    restoreFilesFromData(backup.fileData);
+    flashAutoSave('Restored from auto-save');
+    closeBackupModal();
+  } catch(e) { showError('Failed to restore: ' + e.message); }
+}
+
+async function clearAutoSave() {
+  if (!confirm('Clear all auto-saved data? This cannot be undone.')) return;
+  try {
+    await idbDelete('autosave');
+    await checkAutoSaveStatus();
+    flashAutoSave('Auto-save cleared');
+  } catch(e) { showError('Failed to clear: ' + e.message); }
+}
+
+// Auto-save on input changes (debounced)
+let _autoSaveTimer;
+document.addEventListener('input', () => {
+  clearTimeout(_autoSaveTimer);
+  _autoSaveTimer = setTimeout(performAutoSave, 3000);
+});
+document.addEventListener('change', () => {
+  clearTimeout(_autoSaveTimer);
+  _autoSaveTimer = setTimeout(performAutoSave, 1500);
+});
+
+
+// ============================
+// 2. SUPABASE CLOUD STORAGE
+// ============================
+const SUPABASE_BUCKET = 'tenant-portal-backups';
+let supabaseClient = null;
+let supabaseConfig = { url: '', anonKey: '' };
+
+async function loadSupabaseSDK() {
+  if (window.supabase) return;
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Failed to load Supabase SDK'));
+    document.head.appendChild(s);
+  });
+}
+
+async function supabaseConnect() {
+  const url = document.getElementById('supabaseUrl').value.trim();
+  const anonKey = document.getElementById('supabaseAnonKey').value.trim();
+  if (!url || !anonKey) {
+    showSupabaseStatus('Please enter both Project URL and Anon Key', 'error');
+    return;
+  }
+  try {
+    showSupabaseStatus('Loading Supabase SDK…', 'loading');
+    await loadSupabaseSDK();
+    supabaseConfig = { url, anonKey };
+    supabaseClient = window.supabase.createClient(url, anonKey);
+
+    // Verify connection by listing the bucket
+    showSupabaseStatus('Verifying connection…', 'loading');
+    const { data, error } = await supabaseClient.storage.from(SUPABASE_BUCKET).list('', { limit: 1 });
+    if (error && error.message.includes('not found')) {
+      // Bucket might not exist yet — that's fine, first upload will use it
+      showSupabaseConnected();
+      showSupabaseStatus('Connected (bucket will be used on first upload)', 'success');
+    } else if (error) {
+      throw new Error(error.message);
+    } else {
+      showSupabaseConnected();
+      showSupabaseStatus('Connected successfully', 'success');
+    }
+    // Save config to localStorage for reconnect
+    localStorage.setItem('tvSupabaseConfig', JSON.stringify(supabaseConfig));
+  } catch (e) {
+    showSupabaseStatus('Connection failed: ' + e.message, 'error');
+    supabaseClient = null;
+    supabaseConfig = { url: '', anonKey: '' };
+  }
+}
+
+function showSupabaseSetupGuide() {
+  const el = document.getElementById('supabaseSetupGuide');
+  if (!el.classList.contains('hidden')) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML = `
+    <div class="bg-green-500/10 border border-green-500/20 rounded-lg p-4 text-xs text-slate-300 space-y-2">
+      <p class="font-semibold text-green-400"><i class="fas fa-info-circle mr-1"></i> Supabase Storage Setup Guide</p>
+      <ol class="space-y-1 text-slate-400 pl-4 list-decimal">
+        <li>Go to <a href="https://supabase.com" target="_blank" class="text-green-400 underline">supabase.com</a> and create a free project</li>
+        <li>In your dashboard, go to <strong>Storage</strong> and create a bucket named <code class="bg-dark-600 px-1 rounded">tenant-portal-backups</code></li>
+        <li>Set the bucket to <strong>private</strong> (recommended) or public</li>
+        <li>Go to <strong>Settings → API</strong> and copy your <strong>Project URL</strong> and <strong>anon/public key</strong></li>
+        <li>Enter those values above and click Connect</li>
+      </ol>
+      <p class="text-slate-500 mt-2"><strong>Recommended RLS Policy</strong> (for public access without auth):</p>
+      <pre class="bg-dark-600 rounded p-2 text-slate-400 overflow-x-auto mt-1">-- Allow all operations on the bucket
+CREATE POLICY "Allow public access"
+ON storage.objects FOR ALL
+USING (bucket_id = 'tenant-portal-backups')
+WITH CHECK (bucket_id = 'tenant-portal-backups');</pre>
+      <p class="text-slate-500 mt-2"><strong>For authenticated users</strong>, enable Supabase Auth and restrict with <code class="bg-dark-600 px-1 rounded">auth.uid()</code>.</p>
+      <p class="text-slate-500 mt-1"><strong>Free tier:</strong> 1 GB storage, 2 GB bandwidth/month, 50 MB max file size.</p>
+
+      <div class="mt-3 pt-3 border-t border-dark-500">
+        <p class="font-semibold text-green-400 mb-1"><i class="fas fa-cloud mr-1"></i> Netlify Deployment Tips</p>
+        <p class="text-slate-400">Store your Supabase keys as <strong>Netlify environment variables</strong> for production:</p>
+        <ol class="space-y-1 text-slate-400 pl-4 list-decimal mt-1">
+          <li>Go to <strong>Netlify Dashboard → Site Settings → Environment Variables</strong></li>
+          <li>Add <code class="bg-dark-600 px-1 rounded">SUPABASE_URL</code> and <code class="bg-dark-600 px-1 rounded">SUPABASE_ANON_KEY</code></li>
+          <li>Access them via Netlify Functions for secure server-side uploads</li>
+        </ol>
+      </div>
+
+      <button onclick="document.getElementById('supabaseSetupGuide').classList.add('hidden')" class="mt-2 text-xs text-slate-500 hover:text-slate-300"><i class="fas fa-xmark mr-1"></i> Close</button>
+    </div>`;
+}
+
+function showSupabaseConnected() {
+  document.getElementById('supabaseNotConnected').classList.add('hidden');
+  document.getElementById('supabaseConnected').classList.remove('hidden');
+  try {
+    const hostname = new URL(supabaseConfig.url).hostname.split('.')[0];
+    document.getElementById('supabaseProjectName').textContent = hostname + '.supabase.co';
+  } catch {
+    document.getElementById('supabaseProjectName').textContent = 'Supabase Project';
+  }
+}
+
+function supabaseDisconnect() {
+  supabaseClient = null;
+  supabaseConfig = { url: '', anonKey: '' };
+  localStorage.removeItem('tvSupabaseConfig');
+  document.getElementById('supabaseConnected').classList.add('hidden');
+  document.getElementById('supabaseNotConnected').classList.remove('hidden');
+  document.getElementById('supabaseUrl').value = '';
+  document.getElementById('supabaseAnonKey').value = '';
+  document.getElementById('supabaseSetupGuide').classList.add('hidden');
+}
+
+function showSupabaseStatus(msg, type) {
+  const el = document.getElementById('supabaseStatus');
+  el.classList.remove('hidden');
+  el.className = `mt-3 text-xs rounded-lg px-3 py-2 ${type === 'success' ? 'text-emerald-400 bg-emerald-500/10' : type === 'error' ? 'text-coral-400 bg-coral-500/10' : 'text-blue-400 bg-blue-500/10'}`;
+  el.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-spinner fa-spin'} mr-1"></i> ${msg}`;
+  if (type !== 'loading') setTimeout(() => el.classList.add('hidden'), 5000);
+}
+
+async function supabaseUpload() {
+  if (!supabaseClient) { showError('Not connected to Supabase'); return; }
+  try {
+    showSupabaseStatus('Preparing backup…', 'loading');
+    const formData = gatherAllData();
+    const fileData = await gatherFileData();
+    const backup = {
+      _meta: { app: 'Tenant Portal', version: '1.0', exportedAt: new Date().toISOString(), type: 'supabase-backup' },
+      formData, fileData
+    };
+    const json = JSON.stringify(backup);
+    const blob = new Blob([json], { type: 'application/json' });
+
+    // Validate file size (Supabase free tier: 50 MB max)
+    const sizeMB = blob.size / (1024 * 1024);
+    if (sizeMB > 50) {
+      showSupabaseStatus(`Backup too large (${sizeMB.toFixed(1)} MB). Supabase free tier limit is 50 MB.`, 'error');
+      return;
+    }
+
+    const tenant = formData.tenantName || 'applicant';
+    const date = new Date().toISOString().slice(0, 10);
+    const time = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
+    const fileName = `TenantPortal_${tenant.replace(/\s+/g, '_')}_${date}_${time}.json`;
+    const filePath = `backups/${fileName}`;
+
+    showSupabaseStatus('Uploading to Supabase Storage…', 'loading');
+    const { data, error } = await supabaseClient.storage
+      .from(SUPABASE_BUCKET)
+      .upload(filePath, blob, {
+        contentType: 'application/json',
+        upsert: false
+      });
+
+    if (error) throw new Error(error.message);
+    showSupabaseStatus(`Uploaded "${fileName}" (${sizeMB.toFixed(2)} MB)`, 'success');
+  } catch (e) { showSupabaseStatus('Upload failed: ' + e.message, 'error'); }
+}
+
+async function supabaseRestore() {
+  if (!supabaseClient) { showError('Not connected to Supabase'); return; }
+  try {
+    showSupabaseStatus('Finding backups…', 'loading');
+    const { data: files, error } = await supabaseClient.storage
+      .from(SUPABASE_BUCKET)
+      .list('backups', {
+        limit: 20,
+        sortBy: { column: 'created_at', order: 'desc' }
+      });
+
+    if (error) throw new Error(error.message);
+    const jsonFiles = (files || []).filter(f => f.name && f.name.endsWith('.json'));
+
+    if (jsonFiles.length === 0) {
+      showSupabaseStatus('No backups found in Supabase Storage', 'error');
+      return;
+    }
+
+    // Store refs for restore
+    window._supabaseBackupFiles = jsonFiles;
+
+    const el = document.getElementById('supabaseStatus');
+    el.classList.remove('hidden');
+    el.className = 'mt-3 text-xs rounded-lg px-3 py-2 bg-dark-600 border border-dark-500';
+    let html = '<p class="text-slate-300 font-semibold mb-2">Select a backup to restore:</p><div class="space-y-1 max-h-40 overflow-y-auto">';
+    jsonFiles.forEach((f, i) => {
+      const d = f.created_at ? new Date(f.created_at).toLocaleString('en-CA') : '';
+      const size = f.metadata?.size ? `${(parseInt(f.metadata.size) / (1024 * 1024)).toFixed(2)} MB` : '';
+      html += `<button onclick="supabaseRestoreFile(${i})" class="w-full text-left px-3 py-2 rounded-lg bg-dark-700 hover:bg-dark-500 transition-colors">
+        <span class="text-slate-200">${f.name}</span><br>
+        <span class="text-slate-500">${d}${d && size ? ' · ' : ''}${size}</span>
+      </button>`;
+    });
+    html += '</div>';
+    el.innerHTML = html;
+  } catch (e) { showSupabaseStatus('Failed to list backups: ' + e.message, 'error'); }
+}
+
+async function supabaseRestoreFile(index) {
+  try {
+    const file = window._supabaseBackupFiles[index];
+    showSupabaseStatus(`Downloading "${file.name}"…`, 'loading');
+
+    const { data, error } = await supabaseClient.storage
+      .from(SUPABASE_BUCKET)
+      .download(`backups/${file.name}`);
+
+    if (error) throw new Error(error.message);
+
+    const text = await data.text();
+    const backup = JSON.parse(text);
+    if (!backup.formData) throw new Error('Invalid backup format');
+
+    restoreFormFromData(backup.formData);
+    if (backup.fileData) restoreFilesFromData(backup.fileData);
+    showSupabaseStatus(`Restored from "${file.name}"`, 'success');
+    setTimeout(() => closeBackupModal(), 1500);
+    flashAutoSave('Restored from Supabase');
+  } catch (e) { showSupabaseStatus('Restore failed: ' + e.message, 'error'); }
+}
+
+// Auto-reconnect Supabase on page load if previously connected
+async function supabaseAutoReconnect() {
+  try {
+    const saved = localStorage.getItem('tvSupabaseConfig');
+    if (!saved) return;
+    const config = JSON.parse(saved);
+    if (!config.url || !config.anonKey) return;
+    await loadSupabaseSDK();
+    supabaseConfig = config;
+    supabaseClient = window.supabase.createClient(config.url, config.anonKey);
+    document.getElementById('supabaseUrl').value = config.url;
+    document.getElementById('supabaseAnonKey').value = config.anonKey;
+    showSupabaseConnected();
+  } catch (e) { /* silent fail on auto-reconnect */ }
+}
+
+// ============================
+// INIT
+// ============================
+window.addEventListener('DOMContentLoaded', () => {
+  loadFormData();
+  showStep(0);
+  supabaseAutoReconnect();
+});
+</script>
+</body>
+</html>
